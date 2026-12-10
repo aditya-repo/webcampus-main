@@ -5,7 +5,7 @@ type ImportantLinksV1Props = {
 };
 
 function LinkIcon({ type }: { type: ImportantLinkV1["icon"] }) {
-  const common = "h-4 w-4 text-[#002147]";
+  const common = "h-4 w-4 text-[var(--college-primary)]";
   switch (type) {
     case "user":
       return (
@@ -42,7 +42,7 @@ export function ImportantLinksV1({ data }: ImportantLinksV1Props) {
     >
       <h2
         id="important-links-v1-title"
-        className="mb-3 border-b border-slate-100 pb-2 text-base font-semibold text-[#002147]"
+        className="mb-3 border-b border-slate-100 pb-2 text-base font-semibold text-[var(--college-primary)]"
       >
         {data.sectionTitle}
       </h2>

@@ -1,37 +1,45 @@
 import { CarouselV1 } from "@/components/widgets/v1/carousel/CarouselV1";
-import { FooterV1 } from "@/components/widgets/v1/footer/FooterV1";
 import { BrandBarV1 } from "@/components/widgets/v1/brand-bar/BrandBarV1";
 import { CampusGalleryV1 } from "@/components/widgets/v1/gallery/CampusGalleryV1";
-import { HeaderV1 } from "@/components/widgets/v1/header/HeaderV1";
-import { NavbarV1 } from "@/components/widgets/v1/navbar/NavbarV1";
 import { AboutIntroRowV1 } from "@/components/widgets/v1/sections/AboutIntroRowV1";
 import { UtilityRowV1 } from "@/components/widgets/v1/sections/UtilityRowV1";
 import type { CollegeSiteV1Data } from "@/data/v1/types";
+import type { ResolvedBranding } from "@/lib/platform/v1/load-college-site";
+
+import { CollegeChrome } from "./CollegeChrome";
+import { CollegeScrollReveal } from "./CollegeScrollReveal";
 
 type CollegeSiteV1Props = {
   data: CollegeSiteV1Data;
+  branding: ResolvedBranding;
 };
 
 /**
- * Version 1 full-page layout for the college site builder.
+ * Institutional Classic. Header and footer components are chosen from the
+ * layout ids published by the control plane.
  */
-export function CollegeSiteV1({ data }: CollegeSiteV1Props) {
+export function CollegeSiteV1({ data, branding }: CollegeSiteV1Props) {
   return (
-    <div className="flex min-h-full flex-col bg-white text-slate-900">
-      <HeaderV1 data={data.header} />
-      <NavbarV1 data={data.navigation} />
+    <CollegeChrome data={data} branding={branding} currentPath="/">
       <CarouselV1 data={data.carousel} />
-      <UtilityRowV1
-        data={{
-          noticeUpdates: data.noticeUpdates,
-          importantLinks: data.importantLinks,
-          loginForm: data.loginForm,
-        }}
-      />
-      <AboutIntroRowV1 data={data.aboutIntroRow} />
-      <CampusGalleryV1 data={data.campusGallery} />
-      <BrandBarV1 data={data.brandBar} />
-      <FooterV1 data={data.footer} />
-    </div>
+      <CollegeScrollReveal delay={0}>
+        <UtilityRowV1
+          data={{
+            noticeUpdates: data.noticeUpdates,
+            importantLinks: data.importantLinks,
+            loginForm: data.loginForm,
+          }}
+        />
+      </CollegeScrollReveal>
+      <CollegeScrollReveal delay={80}>
+        <AboutIntroRowV1 data={data.aboutIntroRow} />
+      </CollegeScrollReveal>
+      <CollegeScrollReveal delay={120}>
+        <CampusGalleryV1 data={data.campusGallery} />
+      </CollegeScrollReveal>
+      <CollegeScrollReveal delay={160}>
+        <BrandBarV1 data={data.brandBar} />
+      </CollegeScrollReveal>
+    </CollegeChrome>
   );
 }

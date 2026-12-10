@@ -1,8 +1,12 @@
-/** Shared theme tokens for Version 1 layouts (IIT-style academic sites). */
+/** Fallback tokens for the Institutional Classic layout when branding is not published yet. */
 export const collegeV1Theme = {
   primary: "#002147",
   primaryHover: "#001a38",
   accent: "#f4c430",
+  background: "#ffffff",
+  text: "#0f172a",
+  headingFont: "Source Serif 4",
+  bodyFont: "Inter",
 } as const;
 
 export type UtilityBarV1Data = {
@@ -18,19 +22,35 @@ export type HeaderV1Data = {
   collegeNameEn: string;
   collegeNameHi: string;
   logoAlt: string;
+  logoUrl?: string | null;
   accreditationBannerSrc: string;
   accreditationBannerAlt: string;
 };
 
+export type NavItemKindV1 = "page" | "dropdown" | "external";
+
 export type NavItemV1 = {
+  id?: string;
   label: string;
   href: string;
+  itemType?: NavItemKindV1;
   hasDropdown?: boolean;
   isActive?: boolean;
+  openInNewTab?: boolean;
+  content?: string | null;
+  children?: NavItemV1[];
 };
 
 export type NavigationV1Data = {
   items: NavItemV1[];
+};
+
+/** CMS page managed outside the main nav (policies, legal, etc.). */
+export type SitePageV1 = {
+  id: string;
+  title: string;
+  href: string;
+  content: string | null;
 };
 
 export type CarouselSlideV1 = {
@@ -50,10 +70,16 @@ export type CarouselV1Data = {
 
 export type NoticeItemV1 = {
   id: string;
+  adNo?: string;
   title: string;
   date: string;
+  linkKind?: "url" | "document";
   href: string;
+  mediaId?: string | null;
+  mediaFileName?: string | null;
   isNew?: boolean;
+  scope?: "platform" | "college";
+  publishedAt?: string;
 };
 
 export type NoticeUpdatesV1Data = {
@@ -95,6 +121,13 @@ export type GalleryImageV1 = {
   id: string;
   imageSrc: string;
   imageAlt: string;
+  caption?: string | null;
+};
+
+export type GalleryTabV1 = {
+  id: string;
+  label: string;
+  images: GalleryImageV1[];
 };
 
 export type AboutIitV1Data = {
@@ -144,6 +177,7 @@ export type CampusGalleryV1Data = {
   viewAllHref: string;
   imagesPerPage: number;
   images: GalleryImageV1[];
+  tabs?: GalleryTabV1[];
 };
 
 export type FooterLinkV1 = {
@@ -151,47 +185,45 @@ export type FooterLinkV1 = {
   href: string;
 };
 
-export type FooterSocialPlatformV1 =
-  | "x"
-  | "linkedin"
-  | "youtube"
-  | "instagram"
-  | "facebook";
-
-export type FooterSocialV1 = {
-  id: string;
+export type FooterContactLineV1 = {
   label: string;
-  href: string;
-  platform: FooterSocialPlatformV1;
+  value: string;
+  href?: string;
 };
 
 export type FooterV1Data = {
   collegeNameEn: string;
   collegeNameHi: string;
+  logoUrl?: string | null;
+  universityName?: string | null;
+  universityUrl?: string | null;
+  affiliationLabel?: string | null;
   address: string;
   quickLinksTitle: string;
   quickLinks: FooterLinkV1[];
   importantLinksTitle: string;
   importantLinks: FooterLinkV1[];
-  followUsTitle: string;
-  socials: FooterSocialV1[];
-  locationMap: {
-    embedSrc: string;
-    title: string;
-  };
+  contactTitle: string;
+  contactLines: FooterContactLineV1[];
   legalLinks: FooterLinkV1[];
   copyright: string;
+};
+
+export type CampusGalleryPageV1Data = {
+  tabs: GalleryTabV1[];
 };
 
 export type CollegeSiteV1Data = {
   header: HeaderV1Data;
   navigation: NavigationV1Data;
+  sitePages: SitePageV1[];
   carousel: CarouselV1Data;
   noticeUpdates: NoticeUpdatesV1Data;
   importantLinks: ImportantLinksV1Data;
   loginForm: LoginFormV1Data;
   aboutIntroRow: AboutIntroRowV1Data;
   campusGallery: CampusGalleryV1Data;
+  galleryPage: CampusGalleryPageV1Data;
   brandBar: BrandBarV1Data;
   footer: FooterV1Data;
 };

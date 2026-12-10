@@ -1,0 +1,260 @@
+/**
+ * v1 client for the separately deployed admin API.
+ * Source of truth: webcampus-admin `GET /api/openapi`.
+ *
+ * Call this from server code only. `WEBCAMPUS_ADMIN_API_URL` is not public.
+ * Leave it unset and this returns null, so the static college site keeps rendering.
+ * Unknown JSON fields are ignored. A different X-Api-Version is refused.
+ * Profile and contact are optional so an older admin API still loads.
+ */
+
+const API_VERSION = "v1";
+
+export type PublishedNavItemV1 = {
+  id: string;
+  label: string;
+  itemType: string;
+  slug: string | null;
+  displayOrder: number;
+  openInNewTab: boolean;
+  content?: string | null;
+  children: PublishedNavItemV1[];
+};
+
+export type PublishedSitePageV1 = {
+  id: string;
+  title: string;
+  slug: string;
+  content: string | null;
+};
+
+export type PublishedBrandingV1 = {
+  id: string;
+  tenantId: string;
+  templateId: string;
+  headerLayout: string;
+  footerLayout: string;
+  primaryColor: string | null;
+  secondaryColor: string | null;
+  accentColor: string | null;
+  backgroundColor: string | null;
+  textColor: string | null;
+  headingFont: string | null;
+  bodyFont: string | null;
+  logoUrl: string | null;
+  logoDarkUrl: string | null;
+  faviconUrl: string | null;
+  bannerUrl: string | null;
+  noticeEnabled: boolean;
+  noticeBackgroundColor: string | null;
+  noticeTextColor: string | null;
+  noticeMessage: string | null;
+  noticeSpeed: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type PublishedCollegeV1 = {
+  collegeName: string;
+  collegeNameHindi: string | null;
+  aboutCollege: string | null;
+  vision: string | null;
+  motto: string | null;
+  values: string | null;
+  tagline: string | null;
+  establishmentYear: number | null;
+  institutionType: string | null;
+  affiliationType?: string | null;
+  universityName: string | null;
+  officialWebsite: string | null;
+};
+
+export type PublishedContactV1 = {
+  addressLine1: string | null;
+  addressLine2: string | null;
+  city: string | null;
+  district: string | null;
+  state: string | null;
+  country: string | null;
+  pinCode: string | null;
+  phone: string | null;
+  alternatePhone: string | null;
+  email: string | null;
+  admissionEmail: string | null;
+  mapUrl: string | null;
+};
+
+export type PublishedSiteConfigV1 = {
+  apiVersion: "v1";
+  resolvedBy: "slug" | "domain";
+  tenant: {
+    id: string;
+    slug: string;
+    name: string;
+    status: string;
+  };
+  profile?: PublishedCollegeV1 | null;
+  contact?: PublishedContactV1 | null;
+  branding: PublishedBrandingV1 | null;
+  navigation: PublishedNavItemV1[];
+  sitePages?: PublishedSitePageV1[];
+  noticeUpdates?: PublishedNoticeUpdatesV1 | null;
+  importantLinks?: PublishedImportantLinksV1 | null;
+  footerLinks?: PublishedFooterLinksV1 | null;
+  siteImages?: PublishedSiteImagesV1 | null;
+};
+
+export type PublishedSiteImagesV1 = {
+  collegeImageUrl: string | null;
+  principalImageUrl: string | null;
+  carouselImageUrls: string[];
+  galleryTabs: PublishedGalleryTabV1[];
+  featuredGalleryImages: PublishedGalleryImageV1[];
+};
+
+export type PublishedGalleryTabV1 = {
+  id: string;
+  label: string;
+  images: PublishedGalleryImageV1[];
+};
+
+export type PublishedGalleryImageV1 = {
+  id: string;
+  imageSrc: string;
+  imageAlt: string;
+  caption: string | null;
+};
+
+export type PublishedNoticeItemV1 = {
+  id: string;
+  adNo?: string;
+  title: string;
+  date: string;
+  href: string;
+  isNew?: boolean;
+  scope?: "platform" | "college";
+  publishedAt?: string;
+};
+
+export type PublishedNoticeUpdatesV1 = {
+  sectionTitle: string;
+  viewAllLabel: string;
+  viewAllHref: string;
+  items: PublishedNoticeItemV1[];
+};
+
+export type PublishedImportantLinkV1 = {
+  id: string;
+  label: string;
+  href: string;
+  icon: "user" | "document" | "calendar" | "link";
+};
+
+export type PublishedImportantLinksV1 = {
+  sectionTitle: string;
+  links: PublishedImportantLinkV1[];
+};
+
+export type PublishedFooterLinkV1 = {
+  id: string;
+  label: string;
+  href: string;
+};
+
+export type PublishedFooterLinksV1 = {
+  quickLinks: { title: string; links: PublishedFooterLinkV1[] };
+  importantLinks: { title: string; links: PublishedFooterLinkV1[] };
+};
+
+export class PlatformApiError extends Error {
+  status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.name = "PlatformApiError";
+    this.status = status;
+  }
+}
+
+export async function fetchPublishedSiteConfig(
+  lookup: { slug: string } | { domain: string },
+  init?: { signal?: AbortSignal },
+): Promise<PublishedSiteConfigV1 | null> {
+  const base = process.env.WEBCAMPUS_ADMIN_API_URL;
+  if (!base) throw new PlatformApiError(503, "College site API is not configured");
+
+  const url = new URL("/api/v1/public/site-config", base);
+  if ("slug" in lookup) url.searchParams.set("slug", lookup.slug);
+  else url.searchParams.set("domain", lookup.domain);
+
+  const response = await fetch(url, {
+    method: "GET",
+    headers: {
+      Accept: "application/json",
+      "X-Api-Version": API_VERSION,
+    },
+    cache: "no-store",
+    signal: init?.signal,
+  });
+
+  if (response.status === 404) return null;
+
+  const version = response.headers.get("X-Api-Version");
+  if (version && version !== API_VERSION) {
+    throw new PlatformApiError(
+      response.status,
+      `Admin API version ${version} is not supported by this site`,
+    );
+  }
+
+  if (!response.ok) {
+    throw new PlatformApiError(response.status, "Could not load the college site config");
+  }
+
+  return (await response.json()) as PublishedSiteConfigV1;
+}
+
+export type ResolvedPublishedTenantV1 = {
+  apiVersion: "v1";
+  resolvedBy: "slug" | "domain";
+  tenant: { id: string; slug: string; name: string; status: string };
+};
+
+/** Lightweight tenant lookup for admin API proxying (one DB query, no site payload). */
+export async function fetchResolvedPublishedTenant(
+  lookup: { slug: string } | { domain: string },
+  init?: { signal?: AbortSignal },
+): Promise<ResolvedPublishedTenantV1 | null> {
+  const base = process.env.WEBCAMPUS_ADMIN_API_URL;
+  if (!base) return null;
+
+  const url = new URL("/api/v1/public/tenant", base);
+  if ("slug" in lookup) url.searchParams.set("slug", lookup.slug);
+  else url.searchParams.set("domain", lookup.domain);
+
+  const response = await fetch(url, {
+    method: "GET",
+    headers: {
+      Accept: "application/json",
+      "X-Api-Version": API_VERSION,
+    },
+    cache: "no-store",
+    signal: init?.signal,
+  });
+
+  if (response.status === 404) return null;
+
+  const version = response.headers.get("X-Api-Version");
+  if (version && version !== API_VERSION) {
+    throw new PlatformApiError(
+      response.status,
+      `Admin API version ${version} is not supported by this site`,
+    );
+  }
+
+  if (!response.ok) {
+    throw new PlatformApiError(response.status, "Could not resolve the college tenant");
+  }
+
+  return (await response.json()) as ResolvedPublishedTenantV1;
+}

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { siteMetadataV1 } from "@/data/v1/site-metadata";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -13,8 +14,29 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "WebCampus — College Website Builder",
-  description: "Preview and build college websites with versioned UI widgets.",
+  title: {
+    default: siteMetadataV1.title,
+    template: `%s | ${siteMetadataV1.shortName}`,
+  },
+  description: siteMetadataV1.description,
+  keywords: [...siteMetadataV1.keywords],
+  applicationName: siteMetadataV1.shortName,
+  openGraph: {
+    title: siteMetadataV1.title,
+    description: siteMetadataV1.description,
+    type: "website",
+    locale: "en_IN",
+    siteName: siteMetadataV1.shortName,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: siteMetadataV1.title,
+    description: siteMetadataV1.description,
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

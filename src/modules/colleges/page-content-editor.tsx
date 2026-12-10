@@ -1,0 +1,567 @@
+"use client";
+
+import { useEffect, useState, useRef, useSyncExternalStore, type ReactNode } from "react";
+import Highlight from "@tiptap/extension-highlight";
+import Image from "@tiptap/extension-image";
+import Placeholder from "@tiptap/extension-placeholder";
+import Subscript from "@tiptap/extension-subscript";
+import Superscript from "@tiptap/extension-superscript";
+import { Table, TableCell, TableHeader, TableRow } from "@tiptap/extension-table";
+import TaskItem from "@tiptap/extension-task-item";
+import TaskList from "@tiptap/extension-task-list";
+import TextAlign from "@tiptap/extension-text-align";
+import { EditorContent, useEditor, type Editor } from "@tiptap/react";
+import StarterKit from "@tiptap/starter-kit";
+import {
+  AlignCenter,
+  AlignJustify,
+  AlignLeft,
+  AlignRight,
+  Bold,
+  Code,
+  FileText,
+  Heading1,
+  Heading2,
+  Heading3,
+  Heading4,
+  Highlighter,
+  Image as ImageIcon,
+  Italic,
+  Link2,
+  List,
+  ListChecks,
+  ListOrdered,
+  Minus,
+  Pilcrow,
+  Quote,
+  Redo2,
+  SquareCode,
+  Strikethrough,
+  Subscript as SubscriptIcon,
+  Superscript as SuperscriptIcon,
+  Table as TableIcon,
+  Trash2,
+  Underline as UnderlineIcon,
+  Undo2,
+} from "lucide-react";
+
+import { cn } from "@/lib/cn";
+import type { CollegeMediaRecord } from "@/lib/api/college-media";
+
+import { LinkDialog, MediaLibraryDialog } from "./editor-dialogs";
+
+type PageContentEditorProps = {
+  tenantId: string;
+  initialHtml: string;
+  onChange: (html: string) => void;
+};
+
+type LinkDraft = { url: string; newTab: boolean };
+
+const HEADING_LEVELS = [1, 2, 3, 4] as const;
+
+export function normalizePageContent(html: string): string | null {
+  const text = html
+    .replace(/<[^>]*>/g, "")
+    .replace(/&nbsp;/gi, " ")
+    .trim();
+  const hasStructure = /<(table|img|hr|ul|ol|blockquote|pre|h[1-6])\b/i.test(html);
+  return text.length === 0 && !hasStructure ? null : html;
+}
+
+export function PageContentEditor({ tenantId, initialHtml, onChange }: PageContentEditorProps) {
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
+  const [linkDraft, setLinkDraft] = useState<LinkDraft | null>(null);
+  const [mediaKind, setMediaKind] = useState<"image" | "document" | null>(null);
+
+  const editorInstance = useEditor({
+    immediatelyRender: false,
+    shouldRerenderOnTransaction: true,
+    extensions: [
+      StarterKit.configure({
+        heading: { levels: [...HEADING_LEVELS] },
+        link: {
+          openOnClick: false,
+          autolink: true,
+          defaultProtocol: "https",
+          HTMLAttributes: { rel: "noopener noreferrer" },
+        },
+      }),
+      Placeholder.configure({ placeholder: "Write this page…" }),
+      TextAlign.configure({ types: ["heading", "paragraph"] }),
+      Highlight,
+      Subscript,
+      Superscript,
+      TaskList,
+      TaskItem.configure({ nested: true }),
+      Image.configure({ allowBase64: false }),
+      Table.configure({ resizable: true }),
+      TableRow,
+      TableHeader,
+      TableCell,
+    ],
+    content: initialHtml,
+    editorProps: {
+      attributes: {
+        class: "tiptap",
+      },
+    },
+    onUpdate: ({ editor: current }) => onChangeRef.current(current.getHTML()),
+  });
+  const hydrated = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+  const editor = hydrated ? editorInstance : null;
+
+  useEffect(() => {
+    if (!editor || editor.isDestroyed) return;
+    const next = initialHtml || "";
+    if (editor.getHTML() === next) return;
+    editor.commands.setContent(next, { emitUpdate: false });
+  }, [editor, initialHtml]);
+
+  const inTable = editor?.isActive("table") ?? false;
+
+  return (
+    <div className="page-editor overflow-hidden rounded-lg border border-slate-200">
+      <div className="flex flex-col gap-1 border-b border-slate-200 bg-slate-50 px-2 py-1.5">
+        <div className="flex flex-wrap items-center gap-0.5">
+          <label className="mr-1">
+            <span className="sr-only">Paragraph style</span>
+            <select
+              value={blockValue(editor)}
+              disabled={!editor}
+              onChange={(event) => editor && setBlock(editor, event.target.value)}
+              className="h-7 rounded border border-slate-200 bg-white px-1.5 text-[11px] text-slate-700 outline-none"
+            >
+              <option value="paragraph">Paragraph</option>
+              <option value="h1">Heading 1</option>
+              <option value="h2">Heading 2</option>
+              <option value="h3">Heading 3</option>
+              <option value="h4">Heading 4</option>
+            </select>
+          </label>
+          <ToolButton
+            label="Paragraph"
+            active={editor?.isActive("paragraph") ?? false}
+            disabled={!editor}
+            onClick={() => editor?.chain().focus().setParagraph().run()}
+          >
+            <Pilcrow className="h-3.5 w-3.5" strokeWidth={2} />
+          </ToolButton>
+          <ToolButton
+            label="Heading 1"
+            active={editor?.isActive("heading", { level: 1 }) ?? false}
+            disabled={!editor}
+            onClick={() => editor?.chain().focus().toggleHeading({ level: 1 }).run()}
+          >
+            <Heading1 className="h-3.5 w-3.5" strokeWidth={2} />
+          </ToolButton>
+          <ToolButton
+            label="Heading 2"
+            active={editor?.isActive("heading", { level: 2 }) ?? false}
+            disabled={!editor}
+            onClick={() => editor?.chain().focus().toggleHeading({ level: 2 }).run()}
+          >
+            <Heading2 className="h-3.5 w-3.5" strokeWidth={2} />
+          </ToolButton>
+          <ToolButton
+            label="Heading 3"
+            active={editor?.isActive("heading", { level: 3 }) ?? false}
+            disabled={!editor}
+            onClick={() => editor?.chain().focus().toggleHeading({ level: 3 }).run()}
+          >
+            <Heading3 className="h-3.5 w-3.5" strokeWidth={2} />
+          </ToolButton>
+          <ToolButton
+            label="Heading 4"
+            active={editor?.isActive("heading", { level: 4 }) ?? false}
+            disabled={!editor}
+            onClick={() => editor?.chain().focus().toggleHeading({ level: 4 }).run()}
+          >
+            <Heading4 className="h-3.5 w-3.5" strokeWidth={2} />
+          </ToolButton>
+          <Divider />
+          <ToolButton
+            label="Bold"
+            active={editor?.isActive("bold") ?? false}
+            disabled={!editor}
+            onClick={() => editor?.chain().focus().toggleBold().run()}
+          >
+            <Bold className="h-3.5 w-3.5" strokeWidth={2} />
+          </ToolButton>
+          <ToolButton
+            label="Italic"
+            active={editor?.isActive("italic") ?? false}
+            disabled={!editor}
+            onClick={() => editor?.chain().focus().toggleItalic().run()}
+          >
+            <Italic className="h-3.5 w-3.5" strokeWidth={2} />
+          </ToolButton>
+          <ToolButton
+            label="Underline"
+            active={editor?.isActive("underline") ?? false}
+            disabled={!editor}
+            onClick={() => editor?.chain().focus().toggleUnderline().run()}
+          >
+            <UnderlineIcon className="h-3.5 w-3.5" strokeWidth={2} />
+          </ToolButton>
+          <ToolButton
+            label="Strikethrough"
+            active={editor?.isActive("strike") ?? false}
+            disabled={!editor}
+            onClick={() => editor?.chain().focus().toggleStrike().run()}
+          >
+            <Strikethrough className="h-3.5 w-3.5" strokeWidth={2} />
+          </ToolButton>
+          <ToolButton
+            label="Inline code"
+            active={editor?.isActive("code") ?? false}
+            disabled={!editor}
+            onClick={() => editor?.chain().focus().toggleCode().run()}
+          >
+            <Code className="h-3.5 w-3.5" strokeWidth={2} />
+          </ToolButton>
+          <ToolButton
+            label="Highlight"
+            active={editor?.isActive("highlight") ?? false}
+            disabled={!editor}
+            onClick={() => editor?.chain().focus().toggleHighlight().run()}
+          >
+            <Highlighter className="h-3.5 w-3.5" strokeWidth={2} />
+          </ToolButton>
+          <ToolButton
+            label="Subscript"
+            active={editor?.isActive("subscript") ?? false}
+            disabled={!editor}
+            onClick={() => editor?.chain().focus().toggleSubscript().run()}
+          >
+            <SubscriptIcon className="h-3.5 w-3.5" strokeWidth={2} />
+          </ToolButton>
+          <ToolButton
+            label="Superscript"
+            active={editor?.isActive("superscript") ?? false}
+            disabled={!editor}
+            onClick={() => editor?.chain().focus().toggleSuperscript().run()}
+          >
+            <SuperscriptIcon className="h-3.5 w-3.5" strokeWidth={2} />
+          </ToolButton>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-0.5">
+          <ToolButton
+            label="Align left"
+            active={editor?.isActive({ textAlign: "left" }) ?? false}
+            disabled={!editor}
+            onClick={() => editor?.chain().focus().setTextAlign("left").run()}
+          >
+            <AlignLeft className="h-3.5 w-3.5" strokeWidth={2} />
+          </ToolButton>
+          <ToolButton
+            label="Align center"
+            active={editor?.isActive({ textAlign: "center" }) ?? false}
+            disabled={!editor}
+            onClick={() => editor?.chain().focus().setTextAlign("center").run()}
+          >
+            <AlignCenter className="h-3.5 w-3.5" strokeWidth={2} />
+          </ToolButton>
+          <ToolButton
+            label="Align right"
+            active={editor?.isActive({ textAlign: "right" }) ?? false}
+            disabled={!editor}
+            onClick={() => editor?.chain().focus().setTextAlign("right").run()}
+          >
+            <AlignRight className="h-3.5 w-3.5" strokeWidth={2} />
+          </ToolButton>
+          <ToolButton
+            label="Justify"
+            active={editor?.isActive({ textAlign: "justify" }) ?? false}
+            disabled={!editor}
+            onClick={() => editor?.chain().focus().setTextAlign("justify").run()}
+          >
+            <AlignJustify className="h-3.5 w-3.5" strokeWidth={2} />
+          </ToolButton>
+          <Divider />
+          <ToolButton
+            label="Bulleted list"
+            active={editor?.isActive("bulletList") ?? false}
+            disabled={!editor}
+            onClick={() => editor?.chain().focus().toggleBulletList().run()}
+          >
+            <List className="h-3.5 w-3.5" strokeWidth={2} />
+          </ToolButton>
+          <ToolButton
+            label="Numbered list"
+            active={editor?.isActive("orderedList") ?? false}
+            disabled={!editor}
+            onClick={() => editor?.chain().focus().toggleOrderedList().run()}
+          >
+            <ListOrdered className="h-3.5 w-3.5" strokeWidth={2} />
+          </ToolButton>
+          <ToolButton
+            label="Task list"
+            active={editor?.isActive("taskList") ?? false}
+            disabled={!editor}
+            onClick={() => editor?.chain().focus().toggleTaskList().run()}
+          >
+            <ListChecks className="h-3.5 w-3.5" strokeWidth={2} />
+          </ToolButton>
+          <ToolButton
+            label="Quote"
+            active={editor?.isActive("blockquote") ?? false}
+            disabled={!editor}
+            onClick={() => editor?.chain().focus().toggleBlockquote().run()}
+          >
+            <Quote className="h-3.5 w-3.5" strokeWidth={2} />
+          </ToolButton>
+          <ToolButton
+            label="Code block"
+            active={editor?.isActive("codeBlock") ?? false}
+            disabled={!editor}
+            onClick={() => editor?.chain().focus().toggleCodeBlock().run()}
+          >
+            <SquareCode className="h-3.5 w-3.5" strokeWidth={2} />
+          </ToolButton>
+          <ToolButton
+            label="Divider"
+            active={false}
+            disabled={!editor}
+            onClick={() => editor?.chain().focus().setHorizontalRule().run()}
+          >
+            <Minus className="h-3.5 w-3.5" strokeWidth={2} />
+          </ToolButton>
+          <Divider />
+          <ToolButton
+            label="Insert table"
+            active={inTable}
+            disabled={!editor}
+            onClick={() =>
+              editor?.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()
+            }
+          >
+            <TableIcon className="h-3.5 w-3.5" strokeWidth={2} />
+          </ToolButton>
+          {inTable && (
+            <>
+              <ToolButton
+                label="Add row"
+                active={false}
+                disabled={!editor}
+                onClick={() => editor?.chain().focus().addRowAfter().run()}
+              >
+                <span className="text-[10px] font-semibold">+R</span>
+              </ToolButton>
+              <ToolButton
+                label="Add column"
+                active={false}
+                disabled={!editor}
+                onClick={() => editor?.chain().focus().addColumnAfter().run()}
+              >
+                <span className="text-[10px] font-semibold">+C</span>
+              </ToolButton>
+              <ToolButton
+                label="Delete row"
+                active={false}
+                disabled={!editor}
+                onClick={() => editor?.chain().focus().deleteRow().run()}
+              >
+                <span className="text-[10px] font-semibold">-R</span>
+              </ToolButton>
+              <ToolButton
+                label="Delete column"
+                active={false}
+                disabled={!editor}
+                onClick={() => editor?.chain().focus().deleteColumn().run()}
+              >
+                <span className="text-[10px] font-semibold">-C</span>
+              </ToolButton>
+              <ToolButton
+                label="Delete table"
+                active={false}
+                disabled={!editor}
+                onClick={() => editor?.chain().focus().deleteTable().run()}
+              >
+                <Trash2 className="h-3.5 w-3.5" strokeWidth={2} />
+              </ToolButton>
+            </>
+          )}
+          <ToolButton
+            label="Image"
+            active={editor?.isActive("image") ?? false}
+            disabled={!editor}
+            onClick={() => setMediaKind("image")}
+          >
+            <ImageIcon className="h-3.5 w-3.5" strokeWidth={2} />
+          </ToolButton>
+          <ToolButton
+            label="Document"
+            active={false}
+            disabled={!editor}
+            onClick={() => setMediaKind("document")}
+          >
+            <FileText className="h-3.5 w-3.5" strokeWidth={2} />
+          </ToolButton>
+          <ToolButton
+            label="Link"
+            active={editor?.isActive("link") ?? false}
+            disabled={!editor}
+            onClick={() => editor && openLink(editor, setLinkDraft)}
+          >
+            <Link2 className="h-3.5 w-3.5" strokeWidth={2} />
+          </ToolButton>
+          <Divider />
+          <ToolButton
+            label="Undo"
+            active={false}
+            disabled={!editor?.can().undo()}
+            onClick={() => editor?.chain().focus().undo().run()}
+          >
+            <Undo2 className="h-3.5 w-3.5" strokeWidth={2} />
+          </ToolButton>
+          <ToolButton
+            label="Redo"
+            active={false}
+            disabled={!editor?.can().redo()}
+            onClick={() => editor?.chain().focus().redo().run()}
+          >
+            <Redo2 className="h-3.5 w-3.5" strokeWidth={2} />
+          </ToolButton>
+        </div>
+      </div>
+      <EditorContent editor={editor} />
+      {linkDraft && editor && (
+        <LinkDialog
+          initialUrl={linkDraft.url}
+          initialNewTab={linkDraft.newTab}
+          onClose={() => setLinkDraft(null)}
+          onApply={(url, newTab) => {
+            applyLink(editor, url, newTab);
+            setLinkDraft(null);
+          }}
+          onRemove={() => {
+            editor.chain().focus().extendMarkRange("link").unsetLink().run();
+            setLinkDraft(null);
+          }}
+        />
+      )}
+      {mediaKind && editor && (
+        <MediaLibraryDialog
+          tenantId={tenantId}
+          kind={mediaKind}
+          onClose={() => setMediaKind(null)}
+          onInsert={(file, alt) => {
+            insertMedia(editor, mediaKind, file, alt);
+            setMediaKind(null);
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+function blockValue(editor: Editor | null) {
+  if (!editor) return "paragraph";
+  for (const level of HEADING_LEVELS) {
+    if (editor.isActive("heading", { level })) return `h${level}`;
+  }
+  return "paragraph";
+}
+
+function setBlock(editor: Editor, value: string) {
+  if (value === "paragraph") {
+    editor.chain().focus().setParagraph().run();
+    return;
+  }
+  const level = Number(value.slice(1)) as (typeof HEADING_LEVELS)[number];
+  editor.chain().focus().setHeading({ level }).run();
+}
+
+function openLink(editor: Editor, open: (draft: LinkDraft) => void) {
+  const attributes = editor.getAttributes("link");
+  open({
+    url: typeof attributes.href === "string" ? attributes.href : "",
+    newTab: attributes.target === "_blank",
+  });
+}
+
+function applyLink(editor: Editor, url: string, newTab: boolean) {
+  if (!url) {
+    editor.chain().focus().extendMarkRange("link").unsetLink().run();
+    return;
+  }
+  editor
+    .chain()
+    .focus()
+    .extendMarkRange("link")
+    .setLink({
+      href: url,
+      target: newTab ? "_blank" : null,
+      rel: newTab ? "noopener noreferrer" : null,
+    })
+    .run();
+}
+
+function insertMedia(
+  editor: Editor,
+  kind: "image" | "document",
+  file: CollegeMediaRecord,
+  alt: string,
+) {
+  if (kind === "image") {
+    editor.chain().focus().setImage({ src: file.url, alt: alt || file.fileName }).run();
+    return;
+  }
+  editor
+    .chain()
+    .focus()
+    .insertContent({
+      type: "text",
+      text: file.fileName,
+      marks: [
+        {
+          type: "link",
+          attrs: { href: file.url, target: "_blank", rel: "noopener noreferrer" },
+        },
+      ],
+    })
+    .insertContent(" ")
+    .run();
+}
+
+function Divider() {
+  return <span className="mx-1 h-4 w-px bg-slate-200" />;
+}
+
+function ToolButton({
+  label,
+  active,
+  disabled,
+  onClick,
+  children,
+}: {
+  label: string;
+  active: boolean;
+  disabled: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      aria-pressed={active}
+      disabled={disabled}
+      onMouseDown={(event) => event.preventDefault()}
+      onClick={onClick}
+      className={cn(
+        "flex h-7 min-w-7 items-center justify-center rounded px-1 text-slate-600 hover:bg-white disabled:opacity-40",
+        active && "bg-white text-slate-900 shadow-sm",
+      )}
+    >
+      {children}
+    </button>
+  );
+}

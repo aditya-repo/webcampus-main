@@ -44,7 +44,7 @@ export function VisionMissionV1({ data }: VisionMissionV1Props) {
               <ItemIcon icon={item.icon} />
             </span>
             <div>
-              <h3 className="text-sm font-bold text-[#002147] sm:text-base">
+              <h3 className="text-sm font-bold text-[var(--college-primary)] sm:text-base">
                 {item.title}
               </h3>
               <p className="mt-1 text-sm text-slate-600">{item.description}</p>

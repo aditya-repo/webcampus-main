@@ -1,0 +1,68 @@
+name: Deploy WebCampus College Sites to VPS
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: webcampus-college-vps
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref_type == 'branch' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    environment: DEVELOPMENT_ENV
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Upload and deploy the college app
+        shell: bash
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
+          SSH_PORT: ${{ secrets.SSH_PORT || '22' }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          : "${SSH_HOST:?Set SSH_HOST}"
+          : "${SSH_USERNAME:?Set SSH_USERNAME}"
+          : "${SSH_PRIVATE_KEY:?Set SSH_PRIVATE_KEY}"
+          : "${SSH_KNOWN_HOSTS:?Set SSH_KNOWN_HOSTS}"
+          case "$SSH_USERNAME" in
+            root) deploy_as=(/usr/sbin/runuser -u webcampus --) ;;
+            webcampus) deploy_as=() ;;
+            *)
+              echo 'Set SSH_USERNAME to root or webcampus.' >&2
+              exit 1
+              ;;
+          esac
+
+          umask 077
+          ssh_dir="$(mktemp -d)"
+          trap 'rm -rf -- "$ssh_dir"' EXIT
+          printf '%s\n' "$SSH_PRIVATE_KEY" > "$ssh_dir/key"
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
+
+          release_dir="/srv/webcampus/releases/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$GITHUB_SHA"
+          printf -v remote_command '%q ' "${deploy_as[@]}" bash -c '
+            set -euo pipefail
+            umask 027
+            mkdir "$1"
+            tar -xzf - -C "$1"
+            bash "$1/.github/deploy-vps.sh" "$1"
+          ' bash "$release_dir"
+
+          git archive --format=tar.gz "$GITHUB_SHA" |
+            ssh -T -p "$SSH_PORT" -i "$ssh_dir/key" \
+              -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+              -o UserKnownHostsFile="$ssh_dir/known_hosts" -o ConnectTimeout=15 \
+              -l "$SSH_USERNAME" -- "$SSH_HOST" \
+              "$remote_command"

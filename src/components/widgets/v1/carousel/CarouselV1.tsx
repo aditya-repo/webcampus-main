@@ -38,14 +38,23 @@ export function CarouselV1({ data }: CarouselV1Props) {
       aria-roledescription="carousel"
       aria-label="Featured highlights"
     >
-      <Image
-        src={slide.imageSrc}
-        alt={slide.imageAlt}
-        fill
-        className="object-cover object-center"
-        priority
-        sizes="100vw"
-      />
+      <div
+        className="absolute inset-0 flex transition-transform duration-700 ease-in-out motion-reduce:transition-none"
+        style={{ transform: `translateX(-${activeIndex * 100}%)` }}
+      >
+        {data.slides.map((item, index) => (
+          <div key={item.id} className="relative h-full w-full shrink-0">
+            <Image
+              src={item.imageSrc}
+              alt={item.imageAlt}
+              fill
+              className="object-cover object-center"
+              priority={index === 0}
+              sizes="100vw"
+            />
+          </div>
+        ))}
+      </div>
       <p className="sr-only">
         {slide.headline}. {slide.subheadline}
       </p>

@@ -18,27 +18,18 @@ export const footerV1Data: FooterV1Data = {
     { label: "Intranet", href: "#intranet" },
     { label: "Library", href: "#library" },
     { label: "HPC Facility", href: "#hpc" },
-    { label: "CMS Login", href: "#cms-login" },
+    { label: "CMS Login", href: "/admin" },
   ],
-  followUsTitle: "Follow Us",
-  socials: [
-    { id: "social-x", label: "X", href: "#x", platform: "x" },
-    { id: "social-linkedin", label: "LinkedIn", href: "#linkedin", platform: "linkedin" },
-    { id: "social-youtube", label: "YouTube", href: "#youtube", platform: "youtube" },
-    { id: "social-instagram", label: "Instagram", href: "#instagram", platform: "instagram" },
-    { id: "social-facebook", label: "Facebook", href: "#facebook", platform: "facebook" },
+  contactTitle: "Contact",
+  contactLines: [
+    { label: "Address", value: "Bihta, Patna – 801106, Bihar, India" },
   ],
-  locationMap: {
-    embedSrc:
-      "https://www.google.com/maps?q=SP+Verma+College+Patna+Bihar&hl=en&z=14&output=embed",
-    title: "SP Verma College on Google Maps",
-  },
   legalLinks: [
-    { label: "Accessibility", href: "#accessibility" },
-    { label: "Terms of Use", href: "#terms" },
-    { label: "Privacy Policy", href: "#privacy" },
-    { label: "Hyperlinking Policy", href: "#hyperlinking" },
-    { label: "Copyright", href: "#copyright" },
+    { label: "Accessibility", href: "/accessibility" },
+    { label: "Terms of Use", href: "/terms-of-use" },
+    { label: "Privacy Policy", href: "/privacy-policy" },
+    { label: "Hyperlinking Policy", href: "/hyperlinking-policy" },
+    { label: "Copyright", href: "/copyright" },
   ],
   copyright: "© 2026 SP Verma College. All rights reserved.",
 };

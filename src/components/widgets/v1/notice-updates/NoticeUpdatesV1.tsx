@@ -1,5 +1,7 @@
 import type { NoticeUpdatesV1Data } from "@/data/v1/types";
 
+import { NoticeBoardRelativeTime } from "@/components/widgets/v1/notice-board/NoticeBoardRelativeTime";
+
 /** Hard cap on notices shown in the widget; list scrolls within this viewport. */
 const MAX_NOTICE_COUNT = 5;
 const NOTICE_ROW_HEIGHT_REM = 4.25;
@@ -33,13 +35,13 @@ export function NoticeUpdatesV1({ data }: NoticeUpdatesV1Props) {
       <div className="mb-4 flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <h2
           id="notice-updates-v1-title"
-          className="text-base font-semibold text-[#002147]"
+          className="text-base font-semibold text-[var(--college-primary)]"
         >
           {data.sectionTitle}
         </h2>
         <a
           href={data.viewAllHref}
-          className="text-xs font-medium text-slate-600 hover:text-[#002147]"
+          className="text-xs font-medium text-slate-600 hover:text-[var(--college-primary)]"
         >
           {data.viewAllLabel} →
         </a>
@@ -55,19 +57,22 @@ export function NoticeUpdatesV1({ data }: NoticeUpdatesV1Props) {
             <li key={item.id}>
               <a href={item.href} className="group flex gap-4">
                 <div className="shrink-0 text-center">
-                  <p className="text-2xl font-bold leading-none text-[#002147]">
+                  <p className="text-2xl font-bold leading-none text-[var(--college-primary)]">
                     {day}
                   </p>
                   <p className="mt-1 text-xs text-slate-500">{monthYear}</p>
                 </div>
-                <p className="flex-1 text-sm font-medium text-slate-800 group-hover:text-[#002147] group-hover:underline">
-                  {item.title}
-                  {item.isNew ? (
-                    <span className="ml-2 inline-flex rounded bg-red-600 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
-                      New
-                    </span>
-                  ) : null}
-                </p>
+                <div className="flex min-w-0 flex-1 items-start justify-between gap-2">
+                  <p className="min-w-0 text-sm font-medium text-slate-800 group-hover:text-[var(--college-primary)] group-hover:underline">
+                    {item.title}
+                    {item.isNew ? (
+                      <span className="ml-2 inline-flex rounded bg-red-600 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
+                        New
+                      </span>
+                    ) : null}
+                  </p>
+                  <NoticeBoardRelativeTime publishedAt={item.publishedAt} />
+                </div>
               </a>
             </li>
           );

@@ -1,0 +1,109 @@
+import { readPublishedTenant } from "@/lib/platform/v1/admin-api";
+
+const API_VERSION = "v1";
+
+const ALLOWED: Array<{ pattern: RegExp; methods: string[] }> = [
+  { pattern: /^college-profile$/, methods: ["GET", "PUT", "PATCH"] },
+  { pattern: /^college-contact$/, methods: ["GET", "PUT", "PATCH"] },
+  { pattern: /^branding$/, methods: ["GET", "PUT", "PATCH"] },
+  { pattern: /^navigation$/, methods: ["GET"] },
+  { pattern: /^navigation\/items$/, methods: ["POST"] },
+  { pattern: /^navigation\/items\/[^/]+$/, methods: ["GET", "PATCH", "DELETE"] },
+  { pattern: /^navigation\/seed$/, methods: ["POST"] },
+  { pattern: /^navigation\/order$/, methods: ["PUT"] },
+  { pattern: /^users$/, methods: ["GET", "POST"] },
+  { pattern: /^users\/[^/]+$/, methods: ["PATCH", "DELETE"] },
+  { pattern: /^media$/, methods: ["GET", "POST"] },
+  { pattern: /^media\/[^/]+$/, methods: ["GET", "PATCH", "DELETE"] },
+  { pattern: /^media\/[^/]+\/file$/, methods: ["GET"] },
+  { pattern: /^activity$/, methods: ["GET"] },
+  { pattern: /^homepage-sections$/, methods: ["GET", "PATCH"] },
+  { pattern: /^site-media$/, methods: ["GET", "PATCH"] },
+  { pattern: /^site-pages$/, methods: ["GET", "POST"] },
+  { pattern: /^site-pages\/[^/]+$/, methods: ["PATCH", "DELETE"] },
+];
+
+type RouteContext = { params: Promise<{ path: string[] }> };
+
+function jsonError(status: number, message: string) {
+  return Response.json(
+    { error: message },
+    { status, headers: { "X-Api-Version": API_VERSION } },
+  );
+}
+
+function suffixFrom(parts: string[]) {
+  if (parts.length === 0) return null;
+  const decoded: string[] = [];
+  for (const part of parts) {
+    if (!part || part === "." || part === "..") return null;
+    try {
+      decoded.push(decodeURIComponent(part));
+    } catch {
+      return null;
+    }
+  }
+  if (decoded.some((part) => part.includes("/") || part.includes("\\") || part === "..")) {
+    return null;
+  }
+  return decoded.join("/");
+}
+
+async function proxy(request: Request, context: RouteContext) {
+  if (process.env.NODE_ENV === "production") return jsonError(404, "Not found");
+
+  const published = await readPublishedTenant();
+  if (published.status === "unconfigured") {
+    return jsonError(503, "College admin API is not configured");
+  }
+  if (published.status === "missing") {
+    return jsonError(404, "College was not found");
+  }
+
+  const { path } = await context.params;
+  const suffix = suffixFrom(path);
+  const method = request.method.toUpperCase();
+  const matches = suffix ? ALLOWED.filter((entry) => entry.pattern.test(suffix)) : [];
+  if (!suffix || matches.length === 0) return jsonError(404, "Not found");
+  if (!matches.some((entry) => entry.methods.includes(method))) {
+    return jsonError(405, "Method not allowed");
+  }
+
+  const target = new URL(`/api/v1/tenants/${published.tenantId}/${suffix}`, published.base);
+  target.search = new URL(request.url).search;
+
+  const headers = new Headers();
+  headers.set("Accept", request.headers.get("accept") ?? "application/json");
+  headers.set("X-Api-Version", API_VERSION);
+  const contentType = request.headers.get("content-type");
+  if (contentType && method !== "GET" && method !== "HEAD") {
+    headers.set("Content-Type", contentType);
+  }
+
+  const upstream = await fetch(target, {
+    method,
+    headers,
+    body: method === "GET" || method === "HEAD" ? undefined : await request.arrayBuffer(),
+    cache: "no-store",
+  });
+
+  const responseType = upstream.headers.get("content-type") ?? "application/octet-stream";
+  const bytes = await upstream.arrayBuffer();
+  const payload = responseType.includes("json")
+    ? new TextDecoder().decode(bytes).split(`/api/v1/tenants/${published.tenantId}/`).join("/api/college/")
+    : bytes;
+
+  return new Response(payload, {
+    status: upstream.status,
+    headers: {
+      "Content-Type": responseType,
+      "X-Api-Version": upstream.headers.get("X-Api-Version") ?? API_VERSION,
+    },
+  });
+}
+
+export const GET = proxy;
+export const POST = proxy;
+export const PUT = proxy;
+export const PATCH = proxy;
+export const DELETE = proxy;

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { HeaderV1Data } from "@/data/v1/types";
+import { collegeMark } from "@/lib/college-mark";
 
 type HeaderV1Props = {
   data: HeaderV1Data;
@@ -39,7 +40,7 @@ export function HeaderV1({ data }: HeaderV1Props) {
             </div>
             <button
               type="button"
-              className="font-medium text-[#002147] hover:underline"
+              className="font-medium text-[var(--college-primary)] hover:underline"
             >
               {utilityBar.languageToggleLabel}
             </button>
@@ -48,7 +49,7 @@ export function HeaderV1({ data }: HeaderV1Props) {
                 <a
                   key={link.href}
                   href={link.href}
-                  className="hover:text-[#002147] hover:underline"
+                  className="hover:text-[var(--college-primary)] hover:underline"
                 >
                   {link.label}
                 </a>
@@ -60,14 +61,22 @@ export function HeaderV1({ data }: HeaderV1Props) {
 
       <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
         <div className="flex items-center gap-4">
-          <div
-            className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-2 border-[#002147] bg-white text-sm font-bold text-[#002147]"
-            aria-hidden
-          >
-            SPV
-          </div>
+          {data.logoUrl ? (
+            <img
+              src={data.logoUrl}
+              alt=""
+              className="h-16 w-16 shrink-0 rounded-full bg-white object-contain"
+            />
+          ) : (
+            <div
+              className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-white text-sm font-bold text-[var(--college-primary)]"
+              aria-hidden
+            >
+              {collegeMark(data.collegeNameEn)}
+            </div>
+          )}
           <div>
-            <p className="text-lg font-semibold leading-tight text-[#002147] sm:text-xl">
+            <p className="text-lg font-semibold leading-tight text-[var(--college-primary)] sm:text-xl">
               {data.collegeNameEn}
             </p>
             <p className="mt-1 text-sm text-slate-700">{data.collegeNameHi}</p>

@@ -7,8 +7,8 @@ type AboutIitV1Props = {
 export function AboutIitV1({ data }: AboutIitV1Props) {
   return (
     <div className="flex h-full flex-col justify-center">
-      <h2 className="font-serif text-2xl font-bold text-[#002147] sm:text-[1.65rem]">
-        <span className="inline-block border-b-2 border-[#e67e22] pb-1">
+      <h2 className="font-serif text-2xl font-bold text-[var(--college-primary)] sm:text-[1.65rem]">
+        <span className="inline-block border-b-2 border-[var(--college-accent)] pb-1">
           {data.titleLead}
         </span>{" "}
         {data.titleRest}
@@ -18,7 +18,7 @@ export function AboutIitV1({ data }: AboutIitV1Props) {
       </p>
       <a
         href={data.ctaHref}
-        className="mt-6 inline-flex w-fit items-center gap-2 rounded-md bg-[#002147] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#001a38]"
+        className="mt-6 inline-flex w-fit items-center gap-2 rounded-md bg-[var(--college-primary)] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--college-primary-hover)]"
       >
         {data.ctaLabel}
         <span aria-hidden>→</span>
