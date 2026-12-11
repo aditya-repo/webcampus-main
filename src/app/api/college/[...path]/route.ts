@@ -1,4 +1,4 @@
-import { readPublishedTenant } from "@/lib/platform/v1/admin-api";
+import { adminServiceHeaders, readPublishedTenant } from "@/lib/platform/v1/admin-api";
 
 const API_VERSION = "v1";
 
@@ -72,7 +72,7 @@ async function proxy(request: Request, context: RouteContext) {
   const target = new URL(`/api/v1/tenants/${published.tenantId}/${suffix}`, published.base);
   target.search = new URL(request.url).search;
 
-  const headers = new Headers();
+  const headers = new Headers(adminServiceHeaders());
   headers.set("Accept", request.headers.get("accept") ?? "application/json");
   headers.set("X-Api-Version", API_VERSION);
   const contentType = request.headers.get("content-type");
@@ -86,6 +86,13 @@ async function proxy(request: Request, context: RouteContext) {
     body: method === "GET" || method === "HEAD" ? undefined : await request.arrayBuffer(),
     cache: "no-store",
   });
+
+  if (upstream.status === 401) {
+    return jsonError(
+      502,
+      "The admin API refused the college app. Set the same WEBCAMPUS_ADMIN_SERVICE_TOKEN in both apps.",
+    );
+  }
 
   const responseType = upstream.headers.get("content-type") ?? "application/octet-stream";
   const bytes = await upstream.arrayBuffer();

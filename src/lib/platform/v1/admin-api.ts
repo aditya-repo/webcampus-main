@@ -72,6 +72,15 @@ export const readPublishedTenant = cache(async function readPublishedTenant(): P
   }
 });
 
+/**
+ * Server-to-server credential for the admin's management API. Set the same
+ * WEBCAMPUS_ADMIN_SERVICE_TOKEN in both apps. Never send it to the browser.
+ */
+export function adminServiceHeaders(): Record<string, string> {
+  const token = process.env.WEBCAMPUS_ADMIN_SERVICE_TOKEN?.trim();
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
 export async function adminTenantJson<T>(tenantId: string, suffix: string): Promise<T> {
   const base = process.env.WEBCAMPUS_ADMIN_API_URL?.trim();
   if (!base) throw new Error("College admin API is not configured");
@@ -84,6 +93,7 @@ export async function adminTenantJson<T>(tenantId: string, suffix: string): Prom
     headers: {
       Accept: "application/json",
       "X-Api-Version": API_VERSION,
+      ...adminServiceHeaders(),
     },
     cache: "no-store",
   });

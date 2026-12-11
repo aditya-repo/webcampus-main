@@ -113,7 +113,12 @@ export const loadCollegeAdminShell = cache(async function loadCollegeAdminShell(
     const tenant = await adminTenantJson<TenantRecord>(published.tenantId, "");
     shellCache = { tenantId: tenant.id, tenant, expiresAt: now + SHELL_TTL_MS };
     return { status: "ready", tenant, college: toCollegeDetail(tenant) };
-  } catch {
+  } catch (error) {
+    if (error instanceof Error && error.message.endsWith(" 401")) {
+      console.warn(
+        "The admin API refused the college editor. Set the same WEBCAMPUS_ADMIN_SERVICE_TOKEN in both apps.",
+      );
+    }
     return { status: "missing" };
   }
 });
