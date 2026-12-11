@@ -176,6 +176,24 @@ export class PlatformApiError extends Error {
   }
 }
 
+/** How long a college's published site stays cached before it is fetched again. */
+export const SITE_CONFIG_REVALIDATE_SECONDS = 60;
+
+/**
+ * Cache tag for one college's published site. Staff edits expire it at once
+ * (see /api/college); changes made in the control plane show within a minute.
+ */
+export function siteConfigTag(lookup: { slug: string } | { domain: string }) {
+  const key = "slug" in lookup ? `slug:${lookup.slug}` : `domain:${lookup.domain}`;
+  return `site-config:${key}`.slice(0, 256);
+}
+
+/**
+ * Loads a college's published site. The response is cached for up to a minute
+ * per slug or domain (the query string is part of the cache key, so colleges
+ * never share an entry). Only successful responses are cached, so an unknown
+ * hostname is checked again on every request.
+ */
 export async function fetchPublishedSiteConfig(
   lookup: { slug: string } | { domain: string },
   init?: { signal?: AbortSignal },
@@ -193,7 +211,7 @@ export async function fetchPublishedSiteConfig(
       Accept: "application/json",
       "X-Api-Version": API_VERSION,
     },
-    cache: "no-store",
+    next: { revalidate: SITE_CONFIG_REVALIDATE_SECONDS, tags: [siteConfigTag(lookup)] },
     signal: init?.signal,
   });
 

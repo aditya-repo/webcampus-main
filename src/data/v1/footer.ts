@@ -7,7 +7,7 @@ export const footerV1Data: FooterV1Data = {
   quickLinksTitle: "Quick Links",
   quickLinks: [
     { label: "Sitemap", href: "#sitemap" },
-    { label: "RTI", href: "#rti" },
+    { label: "RTI", href: "/rti" },
     { label: "ICC", href: "#icc" },
     { label: "SC/ST Cell", href: "#sc-st-cell" },
     { label: "EWS", href: "#ews" },

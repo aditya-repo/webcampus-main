@@ -6,7 +6,10 @@ export type CollegeUserRecord = {
   fullName: string;
   email: string;
   username: string | null;
+  /** The first of `roles`. */
   role: string;
+  /** Every role; permissions are the union of these. */
+  roles: string[];
   department: string;
   status: "active" | "inactive";
   invitePending: boolean;
@@ -39,7 +42,7 @@ export type CreateCollegeUserPayload = {
   email: string;
   username: string;
   password: string;
-  role: string;
+  roles: string[];
   department: string;
   status?: "active" | "inactive";
 };
@@ -70,7 +73,7 @@ export function updateCollegeUser(
   payload: Partial<
     Pick<
       CollegeUserRecord,
-      "fullName" | "email" | "role" | "department" | "status"
+      "fullName" | "email" | "roles" | "department" | "status"
     >
   > & { password?: string },
 ) {

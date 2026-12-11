@@ -1,5 +1,5 @@
 type AdminUnavailableProps = {
-  status: "unconfigured" | "missing" | "error";
+  status: "unconfigured" | "missing" | "error" | "forbidden";
 };
 
 const COPY = {
@@ -15,6 +15,10 @@ const COPY = {
   error: {
     title: "This section could not be loaded",
     message: "The college platform API did not return this data. Try again in a moment.",
+  },
+  forbidden: {
+    title: "You don't have access to this section",
+    message: "Ask a college Administrator if you need access.",
   },
 } as const;
 

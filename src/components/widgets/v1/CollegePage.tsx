@@ -1,9 +1,11 @@
 import type { CollegeSiteV1Data, NavItemV1 } from "@/data/v1/types";
 import type { ResolvedBranding } from "@/lib/platform/v1/load-college-site";
 import { SYSTEM_GALLERY_NAV_PATH } from "@/shared/reserved-site-paths";
+import { contactFormTypeByPath } from "@/shared/validation/college-contact-message.validation";
 
 import { CollegeChrome } from "./CollegeChrome";
 import { CollegeScrollReveal } from "./CollegeScrollReveal";
+import { ContactFormV1 } from "./contact-form/ContactFormV1";
 import { CampusGalleryPageV1 } from "./gallery/CampusGalleryPageV1";
 
 type CollegePageProps = {
@@ -47,6 +49,7 @@ export function CollegePage({ data, branding, path, page, sectionLabel }: Colleg
   }
 
   const html = page.content?.trim() ? pageHtml(page.content) : "";
+  const formType = contactFormTypeByPath(path);
 
   return (
     <CollegeChrome data={data} branding={branding} currentPath={path}>
@@ -66,9 +69,14 @@ export function CollegePage({ data, branding, path, page, sectionLabel }: Colleg
       <CollegeScrollReveal as="article" delay={80} className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         {html ? (
           <div className="college-page" dangerouslySetInnerHTML={{ __html: html }} />
-        ) : (
+        ) : formType ? null : (
           <p className="text-sm text-slate-500">This page has no content yet.</p>
         )}
+        {formType ? (
+          <div className={html ? "mt-10 max-w-3xl" : "max-w-3xl"}>
+            <ContactFormV1 key={formType.slug} formType={formType.slug} />
+          </div>
+        ) : null}
       </CollegeScrollReveal>
     </CollegeChrome>
   );

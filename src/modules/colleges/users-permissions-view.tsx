@@ -29,12 +29,13 @@ import { cn } from "@/lib/cn";
 import { toastSuccess } from "@/lib/toast";
 import {
   COLLEGE_USER_DEPARTMENTS,
+  COLLEGE_USER_ROLE_HINTS,
   COLLEGE_USER_ROLES,
   createCollegeUserSchema,
 } from "@/shared/validation/college-user.validation";
 
 import type { CollegeDetail } from "./types";
-import { UserRoleBadge } from "./user-role-badge";
+import { UserRoleBadges } from "./user-role-badge";
 import { formatLastLogin, userAvatarHue, userInitials, USERS_PAGE_SIZE } from "./users-data";
 
 const EMPTY_SUMMARY: CollegeUserSummary = {
@@ -80,7 +81,7 @@ export function UsersPermissionsView({ college }: UsersPermissionsViewProps) {
   const [email, setEmail] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState<string>(COLLEGE_USER_ROLES[0]);
+  const [roles, setRoles] = useState<string[]>([COLLEGE_USER_ROLES[0]]);
   const [department, setDepartment] = useState<string>(COLLEGE_USER_DEPARTMENTS[0]);
   const [fieldErrors, setFieldErrors] = useState<FieldErrorsState>({});
   const [creating, setCreating] = useState(false);
@@ -149,7 +150,7 @@ export function UsersPermissionsView({ college }: UsersPermissionsViewProps) {
     setEmail("");
     setUsername("");
     setPassword("");
-    setRole(COLLEGE_USER_ROLES[0]);
+    setRoles([COLLEGE_USER_ROLES[0]]);
     setDepartment(COLLEGE_USER_DEPARTMENTS[0]);
     setFieldErrors({});
   }
@@ -161,7 +162,7 @@ export function UsersPermissionsView({ college }: UsersPermissionsViewProps) {
       email,
       username,
       password,
-      role,
+      roles,
       department,
     });
     if (!parsed.success) {
@@ -234,7 +235,7 @@ export function UsersPermissionsView({ college }: UsersPermissionsViewProps) {
                     />
                   </th>
                   <th className="min-w-[180px] px-3 py-2">Name</th>
-                  <th className="min-w-[110px] px-3 py-2">Role</th>
+                  <th className="min-w-[140px] px-3 py-2">Roles</th>
                   <th className="min-w-[100px] px-3 py-2">Department</th>
                   <th className="min-w-[80px] px-3 py-2">Status</th>
                   <th className="min-w-[140px] px-3 py-2">Last Login</th>
@@ -291,7 +292,7 @@ export function UsersPermissionsView({ college }: UsersPermissionsViewProps) {
                         </div>
                       </td>
                       <td className="px-3 py-2">
-                        <UserRoleBadge role={user.role} />
+                        <UserRoleBadges roles={user.roles?.length ? user.roles : [user.role]} />
                       </td>
                       <td className="max-w-[140px] truncate px-3 py-2 text-slate-600">{user.department}</td>
                       <td className="px-3 py-2">
@@ -389,18 +390,7 @@ export function UsersPermissionsView({ college }: UsersPermissionsViewProps) {
                 onChange={setPassword}
                 autoComplete="new-password"
               />
-              <label className="block">
-                <span className="text-[12px] font-medium text-slate-700">Role</span>
-                <select
-                  value={role}
-                  onChange={(event) => setRole(event.target.value)}
-                  className="mt-1.5 h-9 w-full rounded-lg border border-slate-200 px-2.5 text-[12.5px]"
-                >
-                  {COLLEGE_USER_ROLES.map((option) => (
-                    <option key={option}>{option}</option>
-                  ))}
-                </select>
-              </label>
+              <RoleCheckboxes value={roles} onChange={setRoles} error={fieldErrors.roles} />
               <label className="block">
                 <span className="text-[12px] font-medium text-slate-700">Department</span>
                 <select
@@ -452,6 +442,7 @@ function UserRowActions({
 }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [editingRoles, setEditingRoles] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const { confirm } = useAppDialog();
   const nextStatus = user.status === "active" ? "inactive" : "active";
@@ -482,6 +473,16 @@ function UserRowActions({
         <MoreVertical className="h-4 w-4" strokeWidth={1.75} />
       </button>
       <AnchoredMenu open={open} onClose={() => setOpen(false)} anchorRef={triggerRef} menuWidth={160}>
+        <button
+          type="button"
+          className="block w-full px-3 py-1.5 text-left text-[12px] text-slate-700 hover:bg-slate-50"
+          onClick={() => {
+            setOpen(false);
+            setEditingRoles(true);
+          }}
+        >
+          Edit roles
+        </button>
         <button
           type="button"
           className="block w-full px-3 py-1.5 text-left text-[12px] text-slate-700 hover:bg-slate-50"
@@ -517,7 +518,144 @@ function UserRowActions({
           Remove
         </button>
       </AnchoredMenu>
+      {editingRoles ? (
+        <EditRolesDialog
+          user={user}
+          tenantId={tenantId}
+          onClose={() => setEditingRoles(false)}
+          onSaved={onChanged}
+        />
+      ) : null}
     </>
+  );
+}
+
+/** Pick one or more roles; the user gets every permission they include. */
+function RoleCheckboxes({
+  value,
+  onChange,
+  error,
+}: {
+  value: readonly string[];
+  onChange: (roles: string[]) => void;
+  error?: string;
+}) {
+  function toggle(role: string) {
+    const next = value.includes(role) ? value.filter((item) => item !== role) : [...value, role];
+    onChange(COLLEGE_USER_ROLES.filter((item) => next.includes(item)));
+  }
+
+  return (
+    <fieldset>
+      <legend className="text-[12px] font-medium text-slate-700">
+        Roles<span className="text-red-500"> *</span>
+        <span className="ml-1 font-normal text-slate-400">(choose one or more)</span>
+      </legend>
+      <div className={cn("mt-1.5 space-y-1 rounded-lg border p-2", error ? "border-red-300" : "border-slate-200")}>
+        {COLLEGE_USER_ROLES.map((role) => (
+          <label
+            key={role}
+            className="flex cursor-pointer items-start gap-2 rounded-md px-1.5 py-1 hover:bg-slate-50"
+          >
+            <input
+              type="checkbox"
+              checked={value.includes(role)}
+              onChange={() => toggle(role)}
+              className="mt-0.5 h-3.5 w-3.5 rounded border-slate-300"
+            />
+            <span className="min-w-0">
+              <span className="block text-[12.5px] font-medium text-slate-800">{role}</span>
+              <span className="block text-[11px] text-slate-500">{COLLEGE_USER_ROLE_HINTS[role]}</span>
+            </span>
+          </label>
+        ))}
+      </div>
+      {error && <p className="mt-1 text-[11px] text-red-600">{error}</p>}
+    </fieldset>
+  );
+}
+
+function EditRolesDialog({
+  user,
+  tenantId,
+  onClose,
+  onSaved,
+}: {
+  user: CollegeUserRecord;
+  tenantId: string;
+  onClose: () => void;
+  onSaved: () => Promise<void>;
+}) {
+  const [roles, setRoles] = useState<string[]>(user.roles?.length ? user.roles : [user.role]);
+  const [error, setError] = useState<string | undefined>();
+  const [saving, setSaving] = useState(false);
+
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (roles.length === 0) {
+      setError("Choose at least one role");
+      return;
+    }
+    setSaving(true);
+    try {
+      await updateCollegeUser(tenantId, user.id, { roles });
+      toastSuccess("Roles updated");
+      onClose();
+      await onSaved();
+    } catch (saveError) {
+      handleGlobalApiError(saveError, "Could not update roles");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={`edit-roles-${user.id}`}
+      onClick={(event) => {
+        if (event.target === event.currentTarget && !saving) onClose();
+      }}
+    >
+      <form onSubmit={save} className="w-full max-w-sm rounded-xl bg-white p-5 shadow-xl">
+        <h3 id={`edit-roles-${user.id}`} className="text-[15px] font-semibold text-slate-900">
+          Edit roles
+        </h3>
+        <p className="mt-0.5 text-[12px] text-slate-500">{user.fullName}</p>
+        <div className="mt-4">
+          <RoleCheckboxes
+            value={roles}
+            onChange={(next) => {
+              setRoles(next);
+              setError(undefined);
+            }}
+            error={error}
+          />
+        </div>
+        <p className="mt-2 text-[11px] text-slate-400">
+          The change applies the next time the user opens a page.
+        </p>
+        <div className="mt-4 flex gap-2">
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={saving}
+            className="h-9 flex-1 rounded-lg border border-slate-200 text-[12.5px] font-medium text-slate-700 hover:bg-slate-50"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={saving}
+            className="h-9 flex-1 rounded-lg bg-sidebar text-[12.5px] font-medium text-white hover:bg-slate-800 disabled:opacity-60"
+          >
+            {saving ? "Saving…" : "Save roles"}
+          </button>
+        </div>
+      </form>
+    </div>
   );
 }
 
