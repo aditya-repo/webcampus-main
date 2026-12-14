@@ -1,6 +1,8 @@
 import type { FooterV1Data } from "@/data/v1/types";
 import { collegeMark } from "@/lib/college-mark";
 
+import { CollegeLogo } from "../CollegeLogo";
+
 type FooterV1Props = {
   data: FooterV1Data;
 };
@@ -38,9 +40,9 @@ export function FooterV1({ data }: FooterV1Props) {
         <div className="grid gap-10 lg:grid-cols-3 lg:gap-8">
           <div className="lg:pr-6 lg:border-r lg:border-white/15">
             {data.logoUrl ? (
-              <img
+              <CollegeLogo
                 src={data.logoUrl}
-                alt=""
+                size={56}
                 className="mb-4 h-14 w-14 rounded-full bg-white object-contain"
               />
             ) : (

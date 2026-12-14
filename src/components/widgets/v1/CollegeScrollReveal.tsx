@@ -1,6 +1,6 @@
 "use client";
 
-import { createElement, useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode, type RefObject } from "react";
 
 import { cn } from "@/lib/cn";
 
@@ -42,13 +42,13 @@ export function CollegeScrollReveal({
     return () => observer.disconnect();
   }, []);
 
-  return createElement(
-    Tag,
-    {
-      ref,
-      className: cn("college-scroll-reveal", className),
-      style: delay > 0 ? { transitionDelay: `${delay}ms` } : undefined,
-    },
-    children,
+  return (
+    <Tag
+      ref={ref as RefObject<HTMLDivElement>}
+      className={cn("college-scroll-reveal", className)}
+      style={delay > 0 ? { transitionDelay: `${delay}ms` } : undefined}
+    >
+      {children}
+    </Tag>
   );
 }

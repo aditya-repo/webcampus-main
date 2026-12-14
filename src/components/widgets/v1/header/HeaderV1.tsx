@@ -2,6 +2,8 @@ import Image from "next/image";
 import type { HeaderV1Data } from "@/data/v1/types";
 import { collegeMark } from "@/lib/college-mark";
 
+import { CollegeLogo } from "../CollegeLogo";
+
 type HeaderV1Props = {
   data: HeaderV1Data;
 };
@@ -62,9 +64,9 @@ export function HeaderV1({ data }: HeaderV1Props) {
       <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
         <div className="flex items-center gap-4">
           {data.logoUrl ? (
-            <img
+            <CollegeLogo
               src={data.logoUrl}
-              alt=""
+              size={64}
               className="h-16 w-16 shrink-0 rounded-full bg-white object-contain"
             />
           ) : (
@@ -90,7 +92,6 @@ export function HeaderV1({ data }: HeaderV1Props) {
             width={480}
             height={72}
             className="h-auto max-h-16 w-full max-w-md object-contain object-right"
-            priority
           />
         </div>
       </div>

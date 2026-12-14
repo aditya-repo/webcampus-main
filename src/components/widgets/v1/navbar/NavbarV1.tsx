@@ -187,13 +187,12 @@ function ChildLinks({
 }
 
 export function NavbarV1({ data, currentPath = "/" }: NavbarV1Props) {
-  const [menuOpen, setMenuOpen] = useState(false);
+  // The path the mobile menu was opened on: it reads as closed once the page
+  // changes, with no effect needed to close it.
+  const [openOnPath, setOpenOnPath] = useState<string | null>(null);
+  const menuOpen = openOnPath === currentPath;
 
-  const closeMenu = useCallback(() => setMenuOpen(false), []);
-
-  useEffect(() => {
-    setMenuOpen(false);
-  }, [currentPath]);
+  const closeMenu = useCallback(() => setOpenOnPath(null), []);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -227,7 +226,7 @@ export function NavbarV1({ data, currentPath = "/" }: NavbarV1Props) {
             className="inline-flex h-10 w-10 items-center justify-center rounded-md text-white transition-colors hover:bg-white/10"
             aria-expanded={menuOpen}
             aria-controls="main-nav-mobile-panel"
-            onClick={() => setMenuOpen((open) => !open)}
+            onClick={() => setOpenOnPath(menuOpen ? null : currentPath)}
           >
             <span className="sr-only">{menuOpen ? "Close menu" : "Open menu"}</span>
             {menuOpen ? (

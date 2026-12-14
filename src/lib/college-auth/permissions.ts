@@ -56,7 +56,9 @@ function isContactFormApi(path: string) {
 export function permissionForCollegeApi(
   path: string,
   method: string,
-): CollegePermission | "website-area" {
+): CollegePermission | "website-area" | "signed-in" {
+  // Messages with the WebCampus team: the college's shared inbox, for all its staff.
+  if (path === "messages" || path.startsWith("messages/")) return "signed-in";
   // Visitors' messages are only for Student Affairs, even to read.
   if (isContactFormApi(path)) return "contact_forms";
   // Staff accounts include email addresses, so even listing them needs "users".
@@ -70,8 +72,9 @@ export function permissionForCollegeApi(
 
 export function hasCollegeApiPermission(
   permissions: readonly CollegePermission[],
-  needed: CollegePermission | "website-area",
+  needed: CollegePermission | "website-area" | "signed-in",
 ) {
+  if (needed === "signed-in") return true;
   return needed === "website-area" ? canViewWebsiteArea(permissions) : permissions.includes(needed);
 }
 

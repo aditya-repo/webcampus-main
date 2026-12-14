@@ -26,6 +26,7 @@ import {
   Palette,
   Users,
   X,
+  Mail,
 } from "lucide-react";
 
 import { cn } from "@/lib/cn";
@@ -61,6 +62,9 @@ const CONTACT_FORM_LINKS = CONTACT_FORM_TYPES.map((type) => ({
 }));
 
 type NavLink = { href: string; label: string; icon: LucideIcon; exact?: boolean };
+
+/** Every signed-in staff member shares the college's inbox with the WebCampus team. */
+const MESSAGE_LINKS: NavLink[] = [{ href: "/admin/messages", label: "Messages", icon: Mail }];
 
 type AdminShellProps = {
   collegeName: string;
@@ -156,6 +160,12 @@ export function AdminShell({
                 onNavigate={() => setMobileOpen(false)}
               />
             ) : null}
+            <NavGroup
+              title="WebCampus support"
+              links={MESSAGE_LINKS}
+              pathname={pathname}
+              onNavigate={() => setMobileOpen(false)}
+            />
           </nav>
 
           <div className="border-t border-white/10 px-4 py-3">

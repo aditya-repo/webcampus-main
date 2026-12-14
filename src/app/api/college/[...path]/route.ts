@@ -39,6 +39,11 @@ const ALLOWED: Array<{ pattern: RegExp; methods: string[] }> = [
   { pattern: /^site-media$/, methods: ["GET", "PATCH"] },
   { pattern: /^site-pages$/, methods: ["GET", "POST"] },
   { pattern: /^site-pages\/[^/]+$/, methods: ["PATCH", "DELETE"] },
+  { pattern: /^messages$/, methods: ["GET", "POST"] },
+  { pattern: /^messages\/[^/]+$/, methods: ["GET", "PATCH"] },
+  { pattern: /^messages\/attachments$/, methods: ["POST"] },
+  { pattern: /^messages\/attachments\/[^/]+$/, methods: ["GET", "DELETE"] },
+  { pattern: /^messages\/[^/]+\/replies$/, methods: ["POST"] },
 ];
 
 type RouteContext = { params: Promise<{ path: string[] }> };
@@ -138,7 +143,7 @@ async function proxy(request: Request, context: RouteContext) {
   }
 
   // The public site is cached for up to a minute; show this change straight away.
-  if (upstream.ok && method !== "GET" && method !== "HEAD") {
+  if (upstream.ok && method !== "GET" && method !== "HEAD" && !suffix.startsWith("messages")) {
     revalidateTag(siteConfigTag(await resolveCollegeLookup()), { expire: 0 });
   }
 
@@ -148,13 +153,16 @@ async function proxy(request: Request, context: RouteContext) {
     ? new TextDecoder().decode(bytes).split(`/api/v1/tenants/${published.tenantId}/`).join("/api/college/")
     : bytes;
 
-  return new Response(payload, {
-    status: upstream.status,
-    headers: {
-      "Content-Type": responseType,
-      "X-Api-Version": upstream.headers.get("X-Api-Version") ?? API_VERSION,
-    },
+  const responseHeaders = new Headers({
+    "Content-Type": responseType,
+    "X-Api-Version": upstream.headers.get("X-Api-Version") ?? API_VERSION,
   });
+  // Files (message attachments) keep how they open, their name and their safety headers.
+  for (const name of ["Content-Disposition", "Cache-Control", "X-Content-Type-Options", "Content-Security-Policy"]) {
+    const value = upstream.headers.get(name);
+    if (value) responseHeaders.set(name, value);
+  }
+  return new Response(payload, { status: upstream.status, headers: responseHeaders });
 }
 
 export const GET = proxy;

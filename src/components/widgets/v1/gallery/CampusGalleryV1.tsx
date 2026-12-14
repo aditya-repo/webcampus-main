@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { CampusGalleryV1Data, GalleryImageV1 } from "@/data/v1/types";
 
 import { cn } from "@/lib/cn";
@@ -83,25 +83,17 @@ function CampusGalleryV1Inner({ data }: CampusGalleryV1Props) {
     [activeImages, cardsPerPage],
   );
   const pageCount = pages.length;
-  const [pageIndex, setPageIndex] = useState(0);
+  // The page chosen, and the layout it was chosen for: when the cards per page
+  // or the number of images change, the gallery starts again at page 1.
+  const layoutKey = `${cardsPerPage}:${activeImages.length}`;
+  const [chosen, setChosen] = useState({ layoutKey, index: 0 });
+  const pageIndex =
+    chosen.layoutKey === layoutKey ? Math.min(chosen.index, Math.max(0, pageCount - 1)) : 0;
 
-  useEffect(() => {
-    setPageIndex(0);
-  }, [cardsPerPage, activeImages.length]);
-
-  useEffect(() => {
-    if (pageIndex >= pageCount) {
-      setPageIndex(Math.max(0, pageCount - 1));
-    }
-  }, [pageCount, pageIndex]);
-
-  const goTo = useCallback(
-    (index: number) => {
-      if (pageCount === 0) return;
-      setPageIndex((index + pageCount) % pageCount);
-    },
-    [pageCount],
-  );
+  const goTo = (index: number) => {
+    if (pageCount === 0) return;
+    setChosen({ layoutKey, index: (index + pageCount) % pageCount });
+  };
 
   if (pageCount === 0) return null;
 
@@ -176,7 +168,7 @@ function CampusGalleryV1Inner({ data }: CampusGalleryV1Props) {
                 <button
                   key={index}
                   type="button"
-                  onClick={() => setPageIndex(index)}
+                  onClick={() => goTo(index)}
                   className={`h-2.5 w-2.5 rounded-full transition-colors ${
                     index === pageIndex
                       ? "bg-[var(--college-primary)]"

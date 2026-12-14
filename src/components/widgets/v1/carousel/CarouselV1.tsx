@@ -49,7 +49,7 @@ export function CarouselV1({ data }: CarouselV1Props) {
               alt={item.imageAlt}
               fill
               className="object-cover object-center"
-              priority={index === 0}
+              preload={index === 0}
               sizes="100vw"
             />
           </div>

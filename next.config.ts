@@ -15,6 +15,11 @@ const mediaCdnHostname =
   hostnameFromEnvUrl(process.env.MEDIA_CDN_URL);
 
 const nextConfig: NextConfig = {
+  experimental: {
+    // Request bodies that pass through src/proxy.ts are cut off at 10 MB by
+    // default. Message attachments go up to 24 MB.
+    proxyClientMaxBodySize: "25mb",
+  },
   images: {
     remotePatterns: [
       {

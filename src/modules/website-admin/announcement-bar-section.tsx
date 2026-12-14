@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import {
   patchCollegeBranding,
@@ -65,9 +65,12 @@ export function AnnouncementBarSection({ tenantId, initial }: AnnouncementBarSec
   const [state, setState] = useState(() => readNotice(initial));
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
+  // Fresh branding from the server replaces the form.
+  const [shownInitial, setShownInitial] = useState(initial);
+  if (shownInitial !== initial) {
+    setShownInitial(initial);
     setState(readNotice(initial));
-  }, [initial]);
+  }
 
   async function save() {
     setSaving(true);

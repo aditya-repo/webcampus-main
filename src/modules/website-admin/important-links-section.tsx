@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { GripVertical, Pencil, Plus, Trash2 } from "lucide-react";
 
@@ -75,9 +75,12 @@ export function ImportantLinksSection({ initial }: ImportantLinksSectionProps) {
   const dropHintRef = useRef<DropHint | null>(null);
   const reorderLock = useRef(false);
 
-  useEffect(() => {
+  // Fresh links from the server (after router.refresh()) replace the list.
+  const [shownInitial, setShownInitial] = useState(initial);
+  if (shownInitial !== initial) {
+    setShownInitial(initial);
     setData(initial);
-  }, [initial]);
+  }
 
   function hoverDrop(targetId: string, placement: "before" | "after") {
     const sourceId = dragId.current;

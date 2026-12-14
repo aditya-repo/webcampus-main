@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Pencil, Plus, Trash2 } from "lucide-react";
 
@@ -152,9 +152,12 @@ export function NoticeUpdatesSection({ tenantId, initial }: NoticeUpdatesSection
   const [fieldErrors, setFieldErrors] = useState<FieldErrorsState>({});
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
+  // Fresh notices from the server (after router.refresh()) replace the list.
+  const [shownInitial, setShownInitial] = useState(initial);
+  if (shownInitial !== initial) {
+    setShownInitial(initial);
     setData(normalizeNotices(initial));
-  }, [initial]);
+  }
 
   const totalNotices = data.items.length;
   const totalPages = Math.max(1, Math.ceil(totalNotices / NOTICES_PAGE_SIZE));
@@ -165,10 +168,6 @@ export function NoticeUpdatesSection({ tenantId, initial }: NoticeUpdatesSection
     [data.items, pageStart],
   );
   const pages = useMemo(() => pageNumbers(safePage, totalPages), [safePage, totalPages]);
-
-  useEffect(() => {
-    if (page > totalPages) setPage(totalPages);
-  }, [page, totalPages]);
 
   function closeModal() {
     if (saving) return;
@@ -391,7 +390,7 @@ export function NoticeUpdatesSection({ tenantId, initial }: NoticeUpdatesSection
               <div className="flex items-center gap-1">
                 <NoticePaginationButton
                   disabled={safePage <= 1}
-                  onClick={() => setPage((current) => Math.max(1, current - 1))}
+                  onClick={() => setPage(Math.max(1, safePage - 1))}
                   aria-label="Previous page"
                 >
                   <ChevronLeft className="h-4 w-4" />
@@ -413,7 +412,7 @@ export function NoticeUpdatesSection({ tenantId, initial }: NoticeUpdatesSection
                 )}
                 <NoticePaginationButton
                   disabled={safePage >= totalPages}
-                  onClick={() => setPage((current) => Math.min(totalPages, current + 1))}
+                  onClick={() => setPage(Math.min(totalPages, safePage + 1))}
                   aria-label="Next page"
                 >
                   <ChevronRight className="h-4 w-4" />

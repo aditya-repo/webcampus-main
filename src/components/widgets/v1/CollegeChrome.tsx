@@ -37,7 +37,13 @@ export function CollegeChrome({
       style={branding.style as CSSProperties}
     >
       {branding.fontStylesheetHref ? (
-        <link rel="stylesheet" href={branding.fontStylesheetHref} />
+        <>
+          {/* The font files come from a second host: open that connection
+              while the stylesheet downloads, not after it. (react-dom's
+              preconnect() only reaches the browser after hydration here.) */}
+          <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+          <link rel="stylesheet" href={branding.fontStylesheetHref} />
+        </>
       ) : null}
       {branding.notice.enabled ? (
         <NoticeBarV1
