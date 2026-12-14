@@ -14,9 +14,7 @@ import {
   buildPublicStructuredData,
   resolvePublicSiteOrigin,
 } from "@/lib/seo/public-page-seo";
-import type { NavItemV1 } from "@/data/v1/types";
 import { isReservedCollegeAdminPath } from "@/shared/reserved-site-paths";
-import { contactFormTypeByPath } from "@/shared/validation/college-contact-message.validation";
 
 type PageProps = {
   params: Promise<{ slug: string[] }>;
@@ -29,13 +27,9 @@ async function resolvePage(slug: string[]) {
   const trail = findNavTrail(site.data.navigation.items, path);
   const navPage = trail ? trail[trail.length - 1] : null;
   const sitePage = navPage ? null : findSitePage(site.data.sitePages, path);
-  // Form pages (/contact, /rti, …) always work: a college's own page at the
-  // same path shows its content above the form.
-  const formType = contactFormTypeByPath(path);
-  const builtInFormPage: NavItemV1 | null = formType
-    ? { label: formType.label, href: formType.path, itemType: "page", content: null }
-    : null;
-  const page = navPage ?? (sitePage ? sitePageToNavItem(sitePage) : builtInFormPage);
+  // Form pages (/contact, /rti, …) are ordinary pages holding a contact form block,
+  // so a college that deletes one no longer has that page.
+  const page = navPage ?? (sitePage ? sitePageToNavItem(sitePage) : null);
   const sectionLabel = trail && trail.length > 1 ? trail[0].label : null;
   return { path, site, page, trail, sectionLabel };
 }
@@ -73,6 +67,7 @@ export default async function PublishedPage({ params }: PageProps) {
         path={path}
         page={page}
         sectionLabel={sectionLabel}
+        staff={site.staff}
       />
     </>
   );

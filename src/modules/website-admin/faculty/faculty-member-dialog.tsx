@@ -18,6 +18,7 @@ import {
   createFacultyMemberSchema,
   FACULTY_DEPARTMENT_SUGGESTIONS,
   FACULTY_DESIGNATION_SUGGESTIONS,
+  STAFF_TYPES,
 } from "@/shared/validation/college-faculty.validation";
 
 import { AdminEditDialog } from "../admin-edit-dialog";
@@ -42,6 +43,7 @@ type FormState = Omit<FacultyMemberPayload, "qualification" | "joiningDate" | "r
 function initialState(member: FacultyMemberRecord | null): FormState {
   return {
     fullName: member?.fullName ?? "",
+    staffType: member?.staffType ?? "teaching",
     photoMediaId: member?.photoMediaId ?? null,
     photoUrl: member?.photoUrl ?? null,
     subject: member?.subject ?? "",
@@ -73,6 +75,7 @@ export function FacultyMemberDialog({ tenantId, member, summary, onClose, onSave
     event.preventDefault();
     const parsed = createFacultyMemberSchema.safeParse({
       fullName: form.fullName,
+      staffType: form.staffType,
       photoMediaId: form.photoMediaId,
       subject: form.subject,
       department: form.department,
@@ -94,8 +97,9 @@ export function FacultyMemberDialog({ tenantId, member, summary, onClose, onSave
 
     const payload: FacultyMemberPayload = {
       fullName: parsed.data.fullName,
+      staffType: parsed.data.staffType ?? "teaching",
       photoMediaId: parsed.data.photoMediaId ?? null,
-      subject: parsed.data.subject,
+      subject: parsed.data.subject ?? "",
       department: parsed.data.department,
       designation: parsed.data.designation,
       qualification: parsed.data.qualification ?? null,
@@ -108,15 +112,15 @@ export function FacultyMemberDialog({ tenantId, member, summary, onClose, onSave
     try {
       if (member) {
         await updateFacultyMember(member.id, payload);
-        toastSuccess("Faculty member updated");
+        toastSuccess("Staff member updated");
       } else {
         await createFacultyMember(payload);
-        toastSuccess("Faculty member added");
+        toastSuccess("Staff member added");
       }
       await onSaved();
       onClose();
     } catch (error) {
-      handleFormApiError(error, { setFieldErrors, fallback: "Could not save the faculty member" });
+      handleFormApiError(error, { setFieldErrors, fallback: "Could not save the staff member" });
     } finally {
       setSaving(false);
     }
@@ -127,8 +131,8 @@ export function FacultyMemberDialog({ tenantId, member, summary, onClose, onSave
       <AdminEditDialog
         open
         wide
-        title={member ? "Edit faculty member" : "Add faculty member"}
-        description="These details appear in the faculty directory on your college website."
+        title={member ? "Edit staff member" : "Add staff member"}
+        description="Shown on the Teaching Staff or Non-Teaching Staff page of your college website."
         onClose={() => {
           if (!pickingPhoto && !saving) onClose();
         }}
@@ -169,6 +173,36 @@ export function FacultyMemberDialog({ tenantId, member, summary, onClose, onSave
             </div>
           </div>
 
+          <fieldset>
+            <legend className="text-[12px] font-medium text-slate-700">Staff type</legend>
+            <div className="mt-1.5 grid grid-cols-2 gap-2">
+              {STAFF_TYPES.map((type) => (
+                <label
+                  key={type.value}
+                  className={cn(
+                    "flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-[12.5px] font-medium",
+                    form.staffType === type.value
+                      ? "border-slate-900 bg-slate-900 text-white"
+                      : "border-slate-200 text-slate-700 hover:bg-slate-50",
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name="staffType"
+                    value={type.value}
+                    checked={form.staffType === type.value}
+                    onChange={() => {
+                      set("staffType", type.value);
+                      set("subject", form.subject);
+                    }}
+                    className="sr-only"
+                  />
+                  {type.label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Field label="Full name" required error={fieldErrors.fullName} className="sm:col-span-2">
               <input
@@ -178,13 +212,13 @@ export function FacultyMemberDialog({ tenantId, member, summary, onClose, onSave
                 className={inputClass(fieldErrors.fullName)}
               />
             </Field>
-            <Field label="Subject" required error={fieldErrors.subject}>
+            <Field label="Subject" required={form.staffType === "teaching"} error={fieldErrors.subject}>
               <input
                 value={form.subject}
                 onChange={(event) => set("subject", event.target.value)}
                 list="faculty-subjects"
                 maxLength={80}
-                placeholder="e.g. Physics"
+                placeholder={form.staffType === "teaching" ? "e.g. Physics" : "Optional"}
                 className={inputClass(fieldErrors.subject)}
               />
             </Field>
@@ -281,7 +315,7 @@ export function FacultyMemberDialog({ tenantId, member, summary, onClose, onSave
               disabled={saving}
               className="h-9 rounded-lg bg-sidebar px-4 text-[12.5px] font-medium text-white hover:bg-slate-800 disabled:opacity-60"
             >
-              {saving ? "Saving…" : member ? "Save changes" : "Add faculty member"}
+              {saving ? "Saving…" : member ? "Save changes" : "Add staff member"}
             </button>
           </div>
         </form>

@@ -102,6 +102,23 @@ export type PublishedSiteConfigV1 = {
   importantLinks?: PublishedImportantLinksV1 | null;
   footerLinks?: PublishedFooterLinksV1 | null;
   siteImages?: PublishedSiteImagesV1 | null;
+  staff?: PublishedStaffV1 | null;
+};
+
+export type PublishedStaffMemberV1 = {
+  id: string;
+  name: string;
+  photoUrl: string | null;
+  designation: string;
+  department: string;
+  subject: string | null;
+  qualification: string | null;
+};
+
+/** Published members of the Faculty directory, for the staff list blocks on pages. */
+export type PublishedStaffV1 = {
+  teaching: PublishedStaffMemberV1[];
+  nonTeaching: PublishedStaffMemberV1[];
 };
 
 export type PublishedSiteImagesV1 = {

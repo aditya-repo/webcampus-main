@@ -37,6 +37,8 @@ const PAGE_SIZE = 20;
 const EMPTY_SUMMARY: FacultySummary = {
   total: 0,
   published: 0,
+  teaching: 0,
+  nonTeaching: 0,
   departments: [],
   subjects: [],
   designations: [],
@@ -67,12 +69,13 @@ function pageNumbers(current: number, total: number) {
   return result;
 }
 
-/** "department:Science" or "subject:Physics" from the filter menu. */
+/** "type:teaching", "department:Science" or "subject:Physics" from the filter menu. */
 function parseFilter(value: string) {
   const split = value.indexOf(":");
   if (split < 0) return {};
   const kind = value.slice(0, split);
   const name = value.slice(split + 1);
+  if (kind === "type") return { staffType: name === "non-teaching" ? ("non-teaching" as const) : ("teaching" as const) };
   return kind === "department" ? { department: name } : kind === "subject" ? { subject: name } : {};
 }
 
@@ -138,7 +141,7 @@ export function FacultyDirectoryView({ college, canEdit }: FacultyDirectoryViewP
   }
 
   const stats = [
-    { label: "Faculty records", value: String(summary.total), hint: "In this directory", icon: GraduationCap, tone: "blue" as const },
+    { label: "Staff records", value: String(summary.total), hint: `${summary.teaching} teaching · ${summary.nonTeaching} non-teaching`, icon: GraduationCap, tone: "blue" as const },
     { label: "Shown on website", value: String(summary.published), hint: `${summary.total - summary.published} hidden`, icon: Eye, tone: "green" as const },
     { label: "Departments", value: String(summary.departments.length), hint: "Across all records", icon: Building2, tone: "violet" as const },
     { label: "Subjects", value: String(summary.subjects.length), hint: "Across all records", icon: BookOpen, tone: "amber" as const },
@@ -187,7 +190,7 @@ export function FacultyDirectoryView({ college, canEdit }: FacultyDirectoryViewP
             />
           </label>
           <label className="flex items-center gap-2 text-[12.5px] text-slate-600">
-            <span className="shrink-0">Filter by Subject/Dept:</span>
+            <span className="shrink-0">Filter:</span>
             <select
               value={filter}
               onChange={(event) => {
@@ -196,7 +199,11 @@ export function FacultyDirectoryView({ college, canEdit }: FacultyDirectoryViewP
               }}
               className="h-9 min-w-[200px] rounded-lg border border-slate-200 bg-white px-2.5 text-[12.5px] text-slate-800"
             >
-              <option value="">– All Departments –</option>
+              <option value="">– All staff –</option>
+              <optgroup label="Staff type">
+                <option value="type:teaching">Teaching staff ({summary.teaching})</option>
+                <option value="type:non-teaching">Non-teaching staff ({summary.nonTeaching})</option>
+              </optgroup>
               {summary.departments.length > 0 ? (
                 <optgroup label="Departments">
                   {summary.departments.map((name) => (
@@ -226,6 +233,7 @@ export function FacultyDirectoryView({ college, canEdit }: FacultyDirectoryViewP
                 <th className="w-12 px-3 py-3">#</th>
                 <th className="w-[72px] px-3 py-3">Photo</th>
                 <th className="min-w-[170px] px-3 py-3">Name</th>
+                <th className="whitespace-nowrap px-3 py-3">Staff Type</th>
                 <th className="px-3 py-3">Subject</th>
                 <th className="px-3 py-3">Department</th>
                 <th className="px-3 py-3">Designation</th>
@@ -238,9 +246,9 @@ export function FacultyDirectoryView({ college, canEdit }: FacultyDirectoryViewP
             </thead>
             <tbody>
               {loading && !list ? (
-                <MessageRow colSpan={canEdit ? 11 : 10}>Loading faculty directory…</MessageRow>
+                <MessageRow colSpan={canEdit ? 12 : 11}>Loading faculty directory…</MessageRow>
               ) : rows.length === 0 ? (
-                <MessageRow colSpan={canEdit ? 11 : 10}>
+                <MessageRow colSpan={canEdit ? 12 : 11}>
                   {filtered
                     ? "No faculty members match this search or filter."
                     : canEdit
@@ -255,10 +263,17 @@ export function FacultyDirectoryView({ college, canEdit }: FacultyDirectoryViewP
                       <FacultyAvatar name={member.fullName} photoUrl={member.photoUrl} />
                     </td>
                     <td className="px-3 py-3 font-semibold text-slate-900">{member.fullName}</td>
+                    <td className="whitespace-nowrap px-3 py-3 text-slate-700">
+                      {member.staffType === "non-teaching" ? "Non-teaching" : "Teaching"}
+                    </td>
                     <td className="px-3 py-3">
-                      <span className="inline-block whitespace-nowrap rounded-md bg-blue-600 px-2 py-0.5 text-[11.5px] font-semibold text-white">
-                        {member.subject}
-                      </span>
+                      {member.subject ? (
+                        <span className="inline-block whitespace-nowrap rounded-md bg-blue-600 px-2 py-0.5 text-[11.5px] font-semibold text-white">
+                          {member.subject}
+                        </span>
+                      ) : (
+                        <span className="text-slate-400">—</span>
+                      )}
                     </td>
                     <td className="px-3 py-3 text-slate-700">{member.department}</td>
                     <td className="px-3 py-3">

@@ -24,6 +24,20 @@ export const FACULTY_DESIGNATION_SUGGESTIONS = [
   "Office Staff",
 ] as const;
 
+/** Which list a member belongs to; each has its own public page and editor block. */
+export const STAFF_TYPES = [
+  { value: "teaching", label: "Teaching staff" },
+  { value: "non-teaching", label: "Non-teaching staff" },
+] as const;
+
+export type StaffType = (typeof STAFF_TYPES)[number]["value"];
+
+export const staffTypeSchema = z.enum(["teaching", "non-teaching"]);
+
+export function staffTypeLabel(value: string | null | undefined) {
+  return STAFF_TYPES.find((type) => type.value === value)?.label ?? STAFF_TYPES[0].label;
+}
+
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 function isRealDate(value: string) {
@@ -56,6 +70,7 @@ const optionalDate = (label: string) =>
 
 const facultyFields = {
   fullName: requiredText("Name"),
+  staffType: staffTypeSchema.optional(),
   photoMediaId: z
     .string()
     .trim()
@@ -63,7 +78,8 @@ const facultyFields = {
     .transform((value) => value || null)
     .nullable()
     .optional(),
-  subject: requiredText("Subject", 80),
+  // Required for teaching staff only (checked below); non-teaching staff may leave it empty.
+  subject: z.string().trim().max(80, "Subject is too long").optional(),
   department: requiredText("Department", 80),
   designation: requiredText("Designation", 80),
   qualification: optionalText("Qualification"),
@@ -81,14 +97,18 @@ const DATE_ORDER_ISSUE = {
   path: ["retirementDate"],
 };
 
+const SUBJECT_ISSUE = { message: "Subject is required", path: ["subject"] };
+
 export const createFacultyMemberSchema = z
   .object(facultyFields)
+  .refine((value) => value.staffType === "non-teaching" || Boolean(value.subject), SUBJECT_ISSUE)
   .refine(datesInOrder, DATE_ORDER_ISSUE);
 
 export const updateFacultyMemberSchema = z
   .object(facultyFields)
   .partial()
   .refine((value) => Object.keys(value).length > 0, { message: "At least one field is required" })
+  .refine((value) => value.subject !== "" || value.staffType === "non-teaching", SUBJECT_ISSUE)
   .refine(datesInOrder, DATE_ORDER_ISSUE);
 
 export const listFacultyMembersQuerySchema = z.object({
@@ -97,6 +117,7 @@ export const listFacultyMembersQuerySchema = z.object({
   search: z.string().trim().max(120).optional(),
   department: z.string().trim().max(80).optional(),
   subject: z.string().trim().max(80).optional(),
+  staffType: staffTypeSchema.optional(),
 });
 
 export type CreateFacultyMemberInput = z.infer<typeof createFacultyMemberSchema>;

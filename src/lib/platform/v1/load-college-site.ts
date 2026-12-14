@@ -407,5 +407,6 @@ export const loadCollegeSite = cache(async function loadCollegeSite() {
     branding: resolveBranding(config?.branding ?? null),
     published: config !== null,
     contact: config?.contact ?? null,
+    staff: config?.staff ?? { teaching: [], nonTeaching: [] },
   };
 });

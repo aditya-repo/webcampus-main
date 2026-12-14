@@ -4,6 +4,7 @@ export type FacultyMemberRecord = {
   id: string;
   tenantId: string;
   fullName: string;
+  staffType: "teaching" | "non-teaching";
   photoMediaId: string | null;
   photoUrl: string | null;
   subject: string;
@@ -22,6 +23,8 @@ export type FacultyMemberRecord = {
 export type FacultySummary = {
   total: number;
   published: number;
+  teaching: number;
+  nonTeaching: number;
   departments: string[];
   subjects: string[];
   designations: string[];
@@ -35,6 +38,7 @@ export type FacultyList = {
 
 export type FacultyMemberPayload = {
   fullName: string;
+  staffType: "teaching" | "non-teaching";
   photoMediaId: string | null;
   subject: string;
   department: string;
@@ -51,6 +55,7 @@ export type FacultyListQuery = {
   search?: string;
   department?: string;
   subject?: string;
+  staffType?: "teaching" | "non-teaching";
 };
 
 const FACULTY_PATH = "/api/college/faculty";

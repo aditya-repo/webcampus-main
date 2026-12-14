@@ -18,6 +18,7 @@ import {
   AlignLeft,
   AlignRight,
   Bold,
+  ClipboardList,
   Code,
   FileText,
   Heading1,
@@ -43,11 +44,17 @@ import {
   Trash2,
   Underline as UnderlineIcon,
   Undo2,
+  Users,
 } from "lucide-react";
 
 import { cn } from "@/lib/cn";
 import type { CollegeMediaRecord } from "@/lib/api/college-media";
 
+import { CONTACT_FORM_TYPES } from "@/shared/validation/college-contact-message.validation";
+import { STAFF_TYPES } from "@/shared/validation/college-faculty.validation";
+
+import { ContactFormNode } from "./contact-form-node";
+import { StaffListNode } from "./staff-list-node";
 import { LinkDialog, MediaLibraryDialog } from "./editor-dialogs";
 
 type PageContentEditorProps = {
@@ -65,7 +72,7 @@ export function normalizePageContent(html: string): string | null {
     .replace(/<[^>]*>/g, "")
     .replace(/&nbsp;/gi, " ")
     .trim();
-  const hasStructure = /<(table|img|hr|ul|ol|blockquote|pre|h[1-6])\b/i.test(html);
+  const hasStructure = /<(table|img|hr|ul|ol|blockquote|pre|h[1-6])\b|data-contact-form=|data-staff-list=/i.test(html);
   return text.length === 0 && !hasStructure ? null : html;
 }
 
@@ -74,6 +81,7 @@ export function PageContentEditor({ tenantId, initialHtml, onChange }: PageConte
   onChangeRef.current = onChange;
   const [linkDraft, setLinkDraft] = useState<LinkDraft | null>(null);
   const [mediaKind, setMediaKind] = useState<"image" | "document" | null>(null);
+  const [blockMenu, setBlockMenu] = useState<"form" | "staff" | null>(null);
 
   const editorInstance = useEditor({
     immediatelyRender: false,
@@ -100,6 +108,8 @@ export function PageContentEditor({ tenantId, initialHtml, onChange }: PageConte
       TableRow,
       TableHeader,
       TableCell,
+      ContactFormNode,
+      StaffListNode,
     ],
     content: initialHtml,
     editorProps: {
@@ -404,6 +414,96 @@ export function PageContentEditor({ tenantId, initialHtml, onChange }: PageConte
           >
             <FileText className="h-3.5 w-3.5" strokeWidth={2} />
           </ToolButton>
+          <span className="relative">
+            <ToolButton
+              label="Contact form"
+              active={blockMenu === "form" || (editor?.isActive("contactForm") ?? false)}
+              disabled={!editor}
+              onClick={() => setBlockMenu((open) => (open === "form" ? null : "form"))}
+            >
+              <ClipboardList className="h-3.5 w-3.5" strokeWidth={2} />
+            </ToolButton>
+            {blockMenu === "form" && editor ? (
+              <>
+                <button
+                  type="button"
+                  aria-label="Close"
+                  tabIndex={-1}
+                  className="fixed inset-0 z-40 cursor-default"
+                  onClick={() => setBlockMenu(null)}
+                />
+                <div
+                  role="menu"
+                  className="absolute top-8 left-0 z-50 w-56 overflow-hidden rounded-lg border border-slate-200 bg-white py-1 shadow-lg"
+                  onKeyDown={(event) => event.key === "Escape" && setBlockMenu(null)}
+                >
+                  <p className="px-3 pt-1.5 pb-1 text-[11px] font-semibold tracking-wide text-slate-400 uppercase">
+                    Insert contact form
+                  </p>
+                  {CONTACT_FORM_TYPES.map((type) => (
+                    <button
+                      key={type.slug}
+                      type="button"
+                      role="menuitem"
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={() => {
+                        editor.chain().focus().insertContent({ type: "contactForm", attrs: { formType: type.slug } }).run();
+                        setBlockMenu(null);
+                      }}
+                      className="block w-full px-3 py-1.5 text-left text-[12.5px] text-slate-700 hover:bg-slate-50"
+                    >
+                      {type.label}
+                    </button>
+                  ))}
+                </div>
+              </>
+            ) : null}
+          </span>
+          <span className="relative">
+            <ToolButton
+              label="Staff list"
+              active={blockMenu === "staff" || (editor?.isActive("staffList") ?? false)}
+              disabled={!editor}
+              onClick={() => setBlockMenu((open) => (open === "staff" ? null : "staff"))}
+            >
+              <Users className="h-3.5 w-3.5" strokeWidth={2} />
+            </ToolButton>
+            {blockMenu === "staff" && editor ? (
+              <>
+                <button
+                  type="button"
+                  aria-label="Close"
+                  tabIndex={-1}
+                  className="fixed inset-0 z-40 cursor-default"
+                  onClick={() => setBlockMenu(null)}
+                />
+                <div
+                  role="menu"
+                  className="absolute top-8 left-0 z-50 w-56 overflow-hidden rounded-lg border border-slate-200 bg-white py-1 shadow-lg"
+                  onKeyDown={(event) => event.key === "Escape" && setBlockMenu(null)}
+                >
+                  <p className="px-3 pt-1.5 pb-1 text-[11px] font-semibold tracking-wide text-slate-400 uppercase">
+                    Insert staff list
+                  </p>
+                  {STAFF_TYPES.map((type) => (
+                    <button
+                      key={type.value}
+                      type="button"
+                      role="menuitem"
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={() => {
+                        editor.chain().focus().insertContent({ type: "staffList", attrs: { staffType: type.value } }).run();
+                        setBlockMenu(null);
+                      }}
+                      className="block w-full px-3 py-1.5 text-left text-[12.5px] text-slate-700 hover:bg-slate-50"
+                    >
+                      {type.label}
+                    </button>
+                  ))}
+                </div>
+              </>
+            ) : null}
+          </span>
           <ToolButton
             label="Link"
             active={editor?.isActive("link") ?? false}
