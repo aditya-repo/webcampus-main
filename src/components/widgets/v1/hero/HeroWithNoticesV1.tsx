@@ -32,7 +32,9 @@ export function HeroWithNoticesV1({ carousel, notices }: HeroWithNoticesV1Props)
   return (
     <section className="bg-[var(--college-bg)] px-3 py-3 sm:px-4 sm:py-4" aria-label="Highlights and latest notices">
       <div
-        className={`mx-auto grid max-w-[1600px] gap-3 sm:gap-4 ${
+        // minmax(0, …) on every column: one-line (truncated) notice titles must
+        // not widen the column past the screen on phones.
+        className={`mx-auto grid max-w-[1600px] grid-cols-[minmax(0,1fr)] gap-3 sm:gap-4 ${
           hasSlides ? "lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]" : ""
         }`}
       >

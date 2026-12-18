@@ -21,7 +21,7 @@ export function AboutIntroRowV1({ data, aside }: AboutIntroRowV1Props) {
       className="bg-white py-10 sm:py-12"
       aria-label="About the institute"
     >
-      <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 sm:px-6 lg:grid-cols-3 lg:gap-10 lg:px-8">
+      <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] items-center gap-8 px-4 sm:px-6 lg:grid-cols-3 lg:gap-10 lg:px-8">
         {aside ? (
           // Login first, then the college image (as tall as the login), then About.
           <>

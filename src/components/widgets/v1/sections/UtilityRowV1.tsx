@@ -50,7 +50,7 @@ export function UtilityRowV1({ data, showNotices = true, principal }: UtilityRow
       aria-label={showNotices ? "Notices, links, and portal login" : "Links and portal login"}
     >
       <div
-        className={`mx-auto grid max-w-7xl gap-6 px-4 sm:px-6 lg:px-8 ${
+        className={`mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-6 px-4 sm:px-6 lg:px-8 ${
           showNotices ? "lg:grid-cols-3" : "lg:grid-cols-2"
         }`}
       >

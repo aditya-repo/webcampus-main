@@ -37,7 +37,7 @@ export function FooterV1({ data }: FooterV1Props) {
   return (
     <footer className="mt-auto bg-[var(--college-primary)] text-white">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid gap-10 lg:grid-cols-3 lg:gap-8">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-3 lg:gap-8">
           <div className="lg:pr-6 lg:border-r lg:border-white/15">
             {data.logoUrl ? (
               <CollegeLogo
