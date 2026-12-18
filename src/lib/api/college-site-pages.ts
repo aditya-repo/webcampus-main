@@ -6,6 +6,9 @@ export type CollegeSitePageRecord = {
   title: string;
   slug: string;
   content: string | null;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
+  noIndex?: boolean;
   createdAt: string;
   updatedAt: string;
 };
@@ -24,6 +27,9 @@ export type CreateCollegeSitePagePayload = {
   title: string;
   slug: string;
   content?: string | null;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
+  noIndex?: boolean;
 };
 
 export type UpdateCollegeSitePagePayload = Partial<CreateCollegeSitePagePayload>;

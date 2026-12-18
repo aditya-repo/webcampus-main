@@ -17,7 +17,12 @@ export type PublishedNavItemV1 = {
   slug: string | null;
   displayOrder: number;
   openInNewTab: boolean;
+  icon?: string | null;
   content?: string | null;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
+  noIndex?: boolean;
+  updatedAt?: string;
   children: PublishedNavItemV1[];
 };
 
@@ -26,6 +31,10 @@ export type PublishedSitePageV1 = {
   title: string;
   slug: string;
   content: string | null;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
+  noIndex?: boolean;
+  updatedAt?: string;
 };
 
 export type PublishedBrandingV1 = {
@@ -34,6 +43,7 @@ export type PublishedBrandingV1 = {
   templateId: string;
   headerLayout: string;
   footerLayout: string;
+  heroLayout?: string;
   primaryColor: string | null;
   secondaryColor: string | null;
   accentColor: string | null;
@@ -102,7 +112,43 @@ export type PublishedSiteConfigV1 = {
   importantLinks?: PublishedImportantLinksV1 | null;
   footerLinks?: PublishedFooterLinksV1 | null;
   siteImages?: PublishedSiteImagesV1 | null;
+  /** Present only when the college turned on "Courses Offered" and listed a course. */
+  courses?: PublishedCoursesV1 | null;
+  /** Present only when the college turned on "Our College Leadership" and listed someone. */
+  leadership?: PublishedLeadershipV1 | null;
   staff?: PublishedStaffV1 | null;
+};
+
+export type PublishedCourseV1 = {
+  id: string;
+  title: string;
+  duration: string;
+  href: string;
+  imageUrl: string | null;
+};
+
+export type PublishedCoursesV1 = {
+  enabled: boolean;
+  eyebrow: string;
+  sectionTitle: string;
+  subtitle: string;
+  items: PublishedCourseV1[];
+};
+
+export type PublishedLeaderV1 = {
+  id: string;
+  name: string;
+  role: string;
+  badgeColor: string;
+  photoUrl: string | null;
+};
+
+export type PublishedLeadershipV1 = {
+  enabled: boolean;
+  eyebrow: string;
+  sectionTitle: string;
+  subtitle: string;
+  items: PublishedLeaderV1[];
 };
 
 export type PublishedStaffMemberV1 = {

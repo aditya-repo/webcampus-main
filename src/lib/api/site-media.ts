@@ -27,6 +27,7 @@ export type GalleryTabRecord = {
 
 export type SiteMediaRecord = {
   logo: SiteMediaAssignment;
+  favicon: SiteMediaAssignment;
   principal: SiteMediaAssignment;
   collegeImage: SiteMediaAssignment;
   carousel: SiteMediaAssignment[];
@@ -39,6 +40,7 @@ export function getSiteMedia() {
 
 export function patchSiteMedia(payload: {
   logoMediaId?: string | null;
+  faviconMediaId?: string | null;
   principalMediaId?: string | null;
   collegeImageMediaId?: string | null;
   carouselMediaIds?: string[];

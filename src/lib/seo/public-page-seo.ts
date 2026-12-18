@@ -68,8 +68,11 @@ type MetadataInput = {
   path: string;
   origin: string;
   logoUrl?: string | null;
+  faviconUrl?: string | null;
   /** When set, used as the document title instead of `{title} | {collegeName}`. */
   documentTitle?: string;
+  /** The college asked search engines to leave this page out. */
+  noIndex?: boolean;
 };
 
 function buildMetadataCore({
@@ -79,7 +82,9 @@ function buildMetadataCore({
   path,
   origin,
   logoUrl,
+  faviconUrl,
   documentTitle,
+  noIndex = false,
 }: MetadataInput): Metadata {
   const url = absolutePublicUrl(origin, path);
   const absoluteTitle = documentTitle ?? `${title} | ${collegeName}`;
@@ -108,8 +113,16 @@ function buildMetadataCore({
       description,
       ...(images ? { images: [images[0].url] } : {}),
     },
-    robots: { index: true, follow: true },
+    robots: noIndex ? { index: false, follow: true } : { index: true, follow: true },
+    ...collegeIcons(faviconUrl),
   };
+}
+
+/** The college's own favicon, when it uploaded one; otherwise the layout default stays. */
+export function collegeIcons(faviconUrl: string | null | undefined): Pick<Metadata, "icons"> {
+  const url = faviconUrl?.trim();
+  if (!url) return {};
+  return { icons: { icon: url, shortcut: url, apple: url } };
 }
 
 export function buildHomeMetadata(
@@ -120,17 +133,19 @@ export function buildHomeMetadata(
   const collegeName = data.header.collegeNameEn;
   const description = defaultSiteDescription(collegeName);
   const cityState = [contact?.city, contact?.state].filter(Boolean).join(", ");
-  const documentTitle = cityState
-    ? `${collegeName} | ${cityState}`
-    : `${collegeName} | Patna, Bihar`;
+  // The Home menu item's search options, when the college set them.
+  const homeSeo = data.navigation.items.find((item) => item.href === "/")?.seo;
+  const documentTitle =
+    homeSeo?.title ?? (cityState ? `${collegeName} | ${cityState}` : `${collegeName} | Patna, Bihar`);
 
   return buildMetadataCore({
     collegeName,
     title: collegeName,
-    description,
+    description: homeSeo?.description ?? description,
     path: "/",
     origin,
     logoUrl: data.header.logoUrl,
+    faviconUrl: data.header.faviconUrl,
     documentTitle,
   });
 }
@@ -143,17 +158,20 @@ export function buildNavPageMetadata(params: {
   sectionLabel?: string | null;
 }): Metadata {
   const collegeName = params.data.header.collegeNameEn;
+  const seo = params.page.seo;
   return buildMetadataCore({
     collegeName,
     title: params.page.label,
-    description: buildNavPageDescription(
-      params.page,
-      collegeName,
-      params.sectionLabel,
-    ),
+    // The college's own search title is used as written, without the college name added.
+    documentTitle: seo?.title ?? undefined,
+    description:
+      seo?.description ??
+      buildNavPageDescription(params.page, collegeName, params.sectionLabel),
     path: params.path,
     origin: params.origin,
     logoUrl: params.data.header.logoUrl,
+    faviconUrl: params.data.header.faviconUrl,
+    noIndex: seo?.noIndex ?? false,
   });
 }
 

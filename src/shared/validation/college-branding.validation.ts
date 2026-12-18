@@ -3,6 +3,7 @@ import { z } from "zod";
 export const BRANDING_TEMPLATE_IDS = ["classic", "modern", "research", "minimal"] as const;
 export const HEADER_LAYOUT_IDS = ["standard", "centered", "split", "minimal"] as const;
 export const FOOTER_LAYOUT_IDS = ["simplified", "standard", "extended", "minimal"] as const;
+export const HERO_LAYOUT_IDS = ["full-width", "split-notices"] as const;
 export const NOTICE_SPEEDS = ["slow", "normal", "fast"] as const;
 
 const hexColor = z
@@ -29,6 +30,8 @@ export const upsertCollegeBrandingSchema = z.object({
   templateId: z.enum(BRANDING_TEMPLATE_IDS),
   headerLayout: z.enum(HEADER_LAYOUT_IDS),
   footerLayout: z.enum(FOOTER_LAYOUT_IDS),
+  /** Optional so older callers that send the full branding keep the saved choice. */
+  heroLayout: z.enum(HERO_LAYOUT_IDS).optional(),
   primaryColor: hexColor,
   secondaryColor: hexColor,
   accentColor: hexColor,

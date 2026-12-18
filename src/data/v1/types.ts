@@ -23,11 +23,23 @@ export type HeaderV1Data = {
   collegeNameHi: string;
   logoAlt: string;
   logoUrl?: string | null;
+  /** Browser-tab icon the college uploaded; the platform default when absent. */
+  faviconUrl?: string | null;
   accreditationBannerSrc: string;
   accreditationBannerAlt: string;
 };
 
 export type NavItemKindV1 = "page" | "dropdown" | "external";
+
+/** Search engine options a college set for one page; empty values fall back to the page title and content. */
+export type PageSeoV1 = {
+  title: string | null;
+  description: string | null;
+  /** Keep the page out of search results and the sitemap. */
+  noIndex: boolean;
+  /** When the page last changed (ISO), for the sitemap. */
+  updatedAt: string | null;
+};
 
 export type NavItemV1 = {
   id?: string;
@@ -37,7 +49,10 @@ export type NavItemV1 = {
   hasDropdown?: boolean;
   isActive?: boolean;
   openInNewTab?: boolean;
+  /** Icon name shown beside the label; absent when the college hid it. */
+  icon?: string | null;
   content?: string | null;
+  seo?: PageSeoV1;
   children?: NavItemV1[];
 };
 
@@ -51,6 +66,7 @@ export type SitePageV1 = {
   title: string;
   href: string;
   content: string | null;
+  seo?: PageSeoV1;
 };
 
 export type CarouselSlideV1 = {
@@ -87,6 +103,36 @@ export type NoticeUpdatesV1Data = {
   viewAllLabel: string;
   viewAllHref: string;
   items: NoticeItemV1[];
+};
+
+export type CourseV1 = {
+  id: string;
+  title: string;
+  duration: string;
+  href: string;
+  imageUrl: string | null;
+};
+
+export type CoursesV1Data = {
+  eyebrow: string;
+  sectionTitle: string;
+  subtitle: string;
+  items: CourseV1[];
+};
+
+export type LeaderV1 = {
+  id: string;
+  name: string;
+  role: string;
+  badgeColor: string;
+  photoUrl: string | null;
+};
+
+export type LeadershipV1Data = {
+  eyebrow: string;
+  sectionTitle: string;
+  subtitle: string;
+  items: LeaderV1[];
 };
 
 export type ImportantLinkV1 = {
@@ -226,4 +272,8 @@ export type CollegeSiteV1Data = {
   galleryPage: CampusGalleryPageV1Data;
   brandBar: BrandBarV1Data;
   footer: FooterV1Data;
+  /** Optional "Courses Offered" carousel; absent when the college has it off. */
+  courses?: CoursesV1Data | null;
+  /** Optional "Our College Leadership" section; absent when the college has it off. */
+  leadership?: LeadershipV1Data | null;
 };

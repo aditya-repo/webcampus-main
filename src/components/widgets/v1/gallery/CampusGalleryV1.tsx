@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { SkeletonImage } from "@/components/ui/skeleton-image";
 import { useEffect, useMemo, useState } from "react";
 import type { CampusGalleryV1Data, GalleryImageV1 } from "@/data/v1/types";
 
@@ -51,7 +51,7 @@ function GalleryCard({ image }: { image: GalleryImageV1 }) {
   return (
     <article className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-md transition-shadow hover:shadow-lg">
       <div className="relative aspect-[4/3] bg-slate-100">
-        <Image
+        <SkeletonImage
           src={image.imageSrc}
           alt={image.imageAlt}
           fill

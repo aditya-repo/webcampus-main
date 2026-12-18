@@ -5,20 +5,25 @@ import { notFound } from "next/navigation";
 import { collegeSiteV1Data } from "@/data/v1";
 import { collegeV1Theme } from "@/data/v1/types";
 import type {
+  CoursesV1Data,
+  LeadershipV1Data,
   CollegeSiteV1Data,
   FooterContactLineV1,
   NavItemKindV1,
   NavItemV1,
+  PageSeoV1,
   SitePageV1,
 } from "@/data/v1/types";
 
 import { isReservedCollegeAdminPath, normalizeCollegeSitePath, SYSTEM_GALLERY_NAV_PATH } from "@/shared/reserved-site-paths";
 
-import { resolveImplementedLayout } from "./layouts";
+import { resolveImplementedLayout, type HeroLayout } from "./layouts";
 import {
   fetchPublishedSiteConfig,
   type PublishedBrandingV1,
   type PublishedContactV1,
+  type PublishedCoursesV1,
+  type PublishedLeadershipV1,
   type PublishedNavItemV1,
   type PublishedSiteConfigV1,
   type PublishedSitePageV1,
@@ -28,6 +33,8 @@ export type ResolvedBranding = {
   templateId: "classic";
   headerLayout: "standard";
   footerLayout: "extended";
+  /** Homepage top section: carousel alone, or carousel with the notices panel. */
+  heroLayout: HeroLayout;
   fontStylesheetHref: string | null;
   style: Record<"--college-primary" | "--college-primary-hover" | "--college-accent" | "--college-bg" | "--college-text" | "--college-heading-font" | "--college-body-font", string>;
   notice: {
@@ -73,6 +80,7 @@ export function resolveBranding(branding: PublishedBrandingV1 | null): ResolvedB
     templateId: layout.templateId,
     headerLayout: layout.headerLayout,
     footerLayout: layout.footerLayout,
+    heroLayout: layout.heroLayout,
     fontStylesheetHref: fontStylesheet(headingFont, bodyFont),
     style: {
       "--college-primary": primary,
@@ -165,6 +173,54 @@ function dedupeRootGalleryPublished(items: PublishedNavItemV1[]) {
   });
 }
 
+function toSeo(item: {
+  seoTitle?: string | null;
+  seoDescription?: string | null;
+  noIndex?: boolean;
+  updatedAt?: string;
+}): PageSeoV1 {
+  return {
+    title: item.seoTitle?.trim() || null,
+    description: item.seoDescription?.trim() || null,
+    noIndex: item.noIndex === true,
+    updatedAt: item.updatedAt ?? null,
+  };
+}
+
+function toCourses(courses: PublishedCoursesV1 | null | undefined): CoursesV1Data | null {
+  if (!courses?.enabled || courses.items.length === 0) return null;
+  return {
+    eyebrow: courses.eyebrow,
+    sectionTitle: courses.sectionTitle,
+    subtitle: courses.subtitle,
+    items: courses.items.map(({ id, title, duration, href, imageUrl }) => ({
+      id,
+      title,
+      duration,
+      href,
+      imageUrl,
+    })),
+  };
+}
+
+function toLeadership(
+  leadership: PublishedLeadershipV1 | null | undefined,
+): LeadershipV1Data | null {
+  if (!leadership?.enabled || leadership.items.length === 0) return null;
+  return {
+    eyebrow: leadership.eyebrow,
+    sectionTitle: leadership.sectionTitle,
+    subtitle: leadership.subtitle,
+    items: leadership.items.map(({ id, name, role, badgeColor, photoUrl }) => ({
+      id,
+      name,
+      role,
+      badgeColor,
+      photoUrl,
+    })),
+  };
+}
+
 function toNavItems(items: PublishedNavItemV1[]): NavItemV1[] {
   return dedupeRootGalleryPublished([...items])
     .sort((a, b) => a.displayOrder - b.displayOrder)
@@ -179,7 +235,9 @@ function toNavItems(items: PublishedNavItemV1[]): NavItemV1[] {
         itemType: kind,
         hasDropdown: kind === "dropdown",
         openInNewTab: item.openInNewTab,
+        icon: item.icon ?? null,
         content: item.content ?? null,
+        seo: toSeo(item),
         children,
       };
     });
@@ -213,6 +271,7 @@ function toSitePages(items: PublishedSitePageV1[] | undefined): SitePageV1[] {
     title: item.title,
     href: item.slug?.trim() || "#",
     content: item.content ?? null,
+    seo: toSeo(item),
   }));
 }
 
@@ -231,6 +290,7 @@ export function sitePageToNavItem(page: SitePageV1): NavItemV1 {
     href: page.href,
     itemType: "page",
     content: page.content,
+    seo: page.seo,
   };
 }
 
@@ -289,6 +349,7 @@ export function applyPublishedConfig(
       collegeNameHi: hindi,
       logoAlt: `${name} emblem`,
       logoUrl: config.branding?.logoUrl ?? null,
+      faviconUrl: config.branding?.faviconUrl ?? null,
     },
     navigation:
       config.navigation.length > 0
@@ -333,6 +394,8 @@ export function applyPublishedConfig(
     },
     noticeUpdates: config.noticeUpdates ?? base.noticeUpdates,
     importantLinks: config.importantLinks ?? base.importantLinks,
+    courses: toCourses(config.courses),
+    leadership: toLeadership(config.leadership),
     campusGallery: mergeCampusGallery(base.campusGallery, config.siteImages),
     galleryPage: mergeGalleryPage(base.galleryPage, config.siteImages),
   };
@@ -365,8 +428,10 @@ function mergeCampusGallery(
 ): CollegeSiteV1Data["campusGallery"] {
   if (!siteImages) return base;
 
+  // Only images starred in the dashboard gallery appear on the homepage; with none
+  // starred the section is hidden (no sample photos).
   const featured = siteImages.featuredGalleryImages ?? [];
-  if (featured.length === 0) return base;
+  if (featured.length === 0) return { ...base, images: [] };
 
   return {
     ...base,

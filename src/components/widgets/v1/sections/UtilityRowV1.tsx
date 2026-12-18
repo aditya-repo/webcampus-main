@@ -15,16 +15,22 @@ export type UtilityRowV1Data = {
 
 type UtilityRowV1Props = {
   data: UtilityRowV1Data;
+  /** False when the notices already sit beside the carousel. */
+  showNotices?: boolean;
 };
 
-export function UtilityRowV1({ data }: UtilityRowV1Props) {
+export function UtilityRowV1({ data, showNotices = true }: UtilityRowV1Props) {
   return (
     <section
       className="bg-white py-10"
-      aria-label="Notices, links, and portal login"
+      aria-label={showNotices ? "Notices, links, and portal login" : "Links and portal login"}
     >
-      <div className="mx-auto grid max-w-7xl gap-6 px-4 sm:px-6 lg:grid-cols-3 lg:px-8">
-        <NoticeUpdatesV1 data={data.noticeUpdates} />
+      <div
+        className={`mx-auto grid max-w-7xl gap-6 px-4 sm:px-6 lg:px-8 ${
+          showNotices ? "lg:grid-cols-3" : "lg:grid-cols-2"
+        }`}
+      >
+        {showNotices ? <NoticeUpdatesV1 data={data.noticeUpdates} /> : null}
         <ImportantLinksV1 data={data.importantLinks} />
         <LoginFormV1 data={data.loginForm} />
       </div>

@@ -6,7 +6,7 @@ export const footerV1Data: FooterV1Data = {
   address: "Bihta, Patna – 801106, Bihar, India",
   quickLinksTitle: "Quick Links",
   quickLinks: [
-    { label: "Sitemap", href: "#sitemap" },
+    { label: "Sitemap", href: "/sitemap.xml" },
     { label: "RTI", href: "/rti" },
     { label: "ICC", href: "#icc" },
     { label: "SC/ST Cell", href: "#sc-st-cell" },

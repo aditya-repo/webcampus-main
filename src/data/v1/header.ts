@@ -11,7 +11,7 @@ export const headerV1Data: HeaderV1Data = {
     },
     languageToggleLabel: "हिन्दी",
     quickLinks: [
-      { label: "Sitemap", href: "#sitemap" },
+      { label: "Sitemap", href: "/sitemap.xml" },
       { label: "RTI", href: "/rti" },
       { label: "Grievance", href: "/grievance" },
       { label: "Intranet", href: "#intranet" },

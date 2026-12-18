@@ -26,6 +26,7 @@ import { createCollegeSitePageSchema } from "@/shared/validation/college-site-pa
 
 import { normalizePageContent, PageContentEditor } from "./page-content-editor";
 import type { CollegeDetail } from "./types";
+import { PageSeoFields, pageSeoFrom, pageSeoPayload, type PageSeoValue } from "./page-seo-fields";
 
 const PAGE_SIZE = 10;
 
@@ -70,6 +71,7 @@ export function PagesView({
   const [selectedId, setSelectedId] = useState<string | null>(initialPages[0]?.id ?? null);
   const [title, setTitle] = useState(initialPages[0]?.title ?? "");
   const [slug, setSlug] = useState(initialPages[0]?.slug ?? "/");
+  const [seo, setSeo] = useState<PageSeoValue>(() => pageSeoFrom(initialPages[0] ?? {}));
   const [contentHtml, setContentHtml] = useState(initialPages[0]?.content ?? "");
   const [contentDirty, setContentDirty] = useState(false);
   const [metaDirty, setMetaDirty] = useState(false);
@@ -109,11 +111,21 @@ export function PagesView({
     if (!selected) return;
     setTitle(selected.title);
     setSlug(selected.slug);
+    setSeo(pageSeoFrom(selected));
     setContentHtml(selected.content ?? "");
     setContentDirty(false);
     setMetaDirty(false);
     setFieldErrors({});
-  }, [selectedId, selected?.id, selected?.title, selected?.slug, selected?.content]);
+  }, [
+    selectedId,
+    selected?.id,
+    selected?.title,
+    selected?.slug,
+    selected?.content,
+    selected?.seoTitle,
+    selected?.seoDescription,
+    selected?.noIndex,
+  ]);
 
   function selectRow(row: CollegeSitePageRecord) {
     if (metaDirty || contentDirty) {
@@ -175,6 +187,7 @@ export function PagesView({
       const updated = await updateCollegeSitePage(college.id, selected.id, {
         title: title.trim(),
         slug: slug.trim(),
+        ...pageSeoPayload(seo),
       });
       toastSuccess("Page details saved");
       setMetaDirty(false);
@@ -469,6 +482,28 @@ export function PagesView({
                     ) : null}
                   </label>
                 </div>
+                <details className="mt-4 rounded-xl border border-slate-200 px-3 py-2.5" open={Boolean(seo.seoTitle || seo.seoDescription || seo.noIndex)}>
+                  <summary className="cursor-pointer text-[13px] font-medium text-slate-800">
+                    Search engine (SEO)
+                    <span className="ml-2 text-[11.5px] font-normal text-slate-500">
+                      Title and description shown in Google
+                    </span>
+                  </summary>
+                  <div className="mt-3">
+                    <PageSeoFields
+                      value={seo}
+                      onChange={(next) => {
+                        setSeo(next);
+                        setMetaDirty(true);
+                        setFieldErrors((current) => ({ ...current, seoTitle: undefined, seoDescription: undefined }));
+                      }}
+                      fallbackTitle={`${title.trim() || selected.title} | ${college.name}`}
+                      fallbackDescription="The start of this page's content."
+                      path={slug.trim() || selected.slug}
+                      errors={{ seoTitle: fieldErrors.seoTitle, seoDescription: fieldErrors.seoDescription }}
+                    />
+                  </div>
+                </details>
                 <button
                   type="submit"
                   disabled={saving || !metaDirty}

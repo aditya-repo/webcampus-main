@@ -6,6 +6,7 @@ export type CollegeBrandingRecord = {
   templateId: string;
   headerLayout: string;
   footerLayout: string;
+  heroLayout: string;
   primaryColor: string | null;
   secondaryColor: string | null;
   accentColor: string | null;
@@ -30,6 +31,7 @@ export type UpsertCollegeBrandingPayload = {
   templateId: string;
   headerLayout: string;
   footerLayout: string;
+  heroLayout?: string;
   primaryColor: string;
   secondaryColor: string;
   accentColor: string;

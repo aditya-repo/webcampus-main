@@ -1,4 +1,7 @@
 import { CarouselV1 } from "@/components/widgets/v1/carousel/CarouselV1";
+import { CoursesV1 } from "@/components/widgets/v1/courses/CoursesV1";
+import { LeadershipV1 } from "@/components/widgets/v1/leadership/LeadershipV1";
+import { HeroWithNoticesV1 } from "@/components/widgets/v1/hero/HeroWithNoticesV1";
 import { BrandBarV1 } from "@/components/widgets/v1/brand-bar/BrandBarV1";
 import { CampusGalleryV1 } from "@/components/widgets/v1/gallery/CampusGalleryV1";
 import { AboutIntroRowV1 } from "@/components/widgets/v1/sections/AboutIntroRowV1";
@@ -19,11 +22,17 @@ type CollegeSiteV1Props = {
  * layout ids published by the control plane.
  */
 export function CollegeSiteV1({ data, branding }: CollegeSiteV1Props) {
+  const splitHero = branding.heroLayout === "split-notices";
   return (
     <CollegeChrome data={data} branding={branding} currentPath="/">
-      <CarouselV1 data={data.carousel} />
+      {splitHero ? (
+        <HeroWithNoticesV1 carousel={data.carousel} notices={data.noticeUpdates} />
+      ) : (
+        <CarouselV1 data={data.carousel} />
+      )}
       <CollegeScrollReveal delay={0}>
         <UtilityRowV1
+          showNotices={!splitHero}
           data={{
             noticeUpdates: data.noticeUpdates,
             importantLinks: data.importantLinks,
@@ -31,6 +40,16 @@ export function CollegeSiteV1({ data, branding }: CollegeSiteV1Props) {
           }}
         />
       </CollegeScrollReveal>
+      {data.courses ? (
+        <CollegeScrollReveal delay={40}>
+          <CoursesV1 data={data.courses} />
+        </CollegeScrollReveal>
+      ) : null}
+      {data.leadership ? (
+        <CollegeScrollReveal delay={60}>
+          <LeadershipV1 data={data.leadership} />
+        </CollegeScrollReveal>
+      ) : null}
       <CollegeScrollReveal delay={80}>
         <AboutIntroRowV1 data={data.aboutIntroRow} />
       </CollegeScrollReveal>

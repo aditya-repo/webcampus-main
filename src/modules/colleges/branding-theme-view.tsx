@@ -12,6 +12,7 @@ import { upsertCollegeBrandingSchema } from "@/shared/validation/college-brandin
 import {
   FOOTER_LAYOUTS,
   HEADER_LAYOUTS,
+  HERO_LAYOUTS,
   LAYOUT_THEMES,
   pickAvailable,
 } from "./layout-catalog";
@@ -45,6 +46,7 @@ function readBranding(initial: CollegeBrandingRecord | null) {
     templateId: pickAvailable(LAYOUT_THEMES, initial?.templateId, "classic"),
     headerLayout: pickAvailable(HEADER_LAYOUTS, initial?.headerLayout, "standard"),
     footerLayout: pickAvailable(FOOTER_LAYOUTS, initial?.footerLayout, "extended"),
+    heroLayout: pickAvailable(HERO_LAYOUTS, initial?.heroLayout, "full-width"),
     colors: {
       primary: initial?.primaryColor ?? DEFAULT_COLORS.primary,
       secondary: initial?.secondaryColor ?? DEFAULT_COLORS.secondary,
@@ -66,6 +68,7 @@ type BrandingFormSnapshot = {
   templateId: string;
   headerLayout: string;
   footerLayout: string;
+  heroLayout: string;
   colors: typeof DEFAULT_COLORS;
   headingFont: string;
   bodyFont: string;
@@ -76,6 +79,7 @@ function snapshotFromRead(source: ReturnType<typeof readBranding>): BrandingForm
     templateId: source.templateId,
     headerLayout: source.headerLayout,
     footerLayout: source.footerLayout,
+    heroLayout: source.heroLayout,
     colors: { ...source.colors },
     headingFont: source.headingFont,
     bodyFont: source.bodyFont,
@@ -91,6 +95,7 @@ function brandingFormsEqual(a: BrandingFormSnapshot, b: BrandingFormSnapshot) {
     a.templateId === b.templateId &&
     a.headerLayout === b.headerLayout &&
     a.footerLayout === b.footerLayout &&
+    a.heroLayout === b.heroLayout &&
     a.headingFont === b.headingFont &&
     a.bodyFont === b.bodyFont &&
     normalizeHexColor(a.colors.primary) === normalizeHexColor(b.colors.primary) &&
@@ -106,6 +111,7 @@ export function BrandingThemeView({ college, initial }: BrandingThemeViewProps) 
   const [selectedTemplate, setSelectedTemplate] = useState(starting.templateId);
   const [selectedHeader, setSelectedHeader] = useState(starting.headerLayout);
   const [selectedFooter, setSelectedFooter] = useState(starting.footerLayout);
+  const [selectedHero, setSelectedHero] = useState(starting.heroLayout);
   const [colors, setColors] = useState(starting.colors);
   const [headingFont, setHeadingFont] = useState(starting.headingFont);
   const [bodyFont, setBodyFont] = useState(starting.bodyFont);
@@ -120,11 +126,12 @@ export function BrandingThemeView({ college, initial }: BrandingThemeViewProps) 
       templateId: selectedTemplate,
       headerLayout: selectedHeader,
       footerLayout: selectedFooter,
+      heroLayout: selectedHero,
       colors: { ...colors },
       headingFont,
       bodyFont,
     }),
-    [selectedTemplate, selectedHeader, selectedFooter, colors, headingFont, bodyFont],
+    [selectedTemplate, selectedHeader, selectedFooter, selectedHero, colors, headingFont, bodyFont],
   );
 
   const isDirty = useMemo(
@@ -137,6 +144,7 @@ export function BrandingThemeView({ college, initial }: BrandingThemeViewProps) 
     setSelectedTemplate(next.templateId);
     setSelectedHeader(next.headerLayout);
     setSelectedFooter(next.footerLayout);
+    setSelectedHero(next.heroLayout);
     setColors(next.colors);
     setHeadingFont(next.headingFont);
     setBodyFont(next.bodyFont);
@@ -154,6 +162,7 @@ export function BrandingThemeView({ college, initial }: BrandingThemeViewProps) 
       templateId: selectedTemplate,
       headerLayout: selectedHeader,
       footerLayout: selectedFooter,
+      heroLayout: selectedHero,
       primaryColor: colors.primary,
       secondaryColor: colors.secondary,
       accentColor: colors.accent,
@@ -303,6 +312,25 @@ export function BrandingThemeView({ college, initial }: BrandingThemeViewProps) 
               available={layout.available}
               onSelect={() => setSelectedHeader(layout.id)}
               preview={<HeaderPreview variant={layout.id} />}
+            />
+          ))}
+        </div>
+      </BrandingSection>
+
+      <BrandingSection
+        title="Homepage Hero Layout"
+        description="How the top of the homepage shows the image carousel and the latest notices."
+      >
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {HERO_LAYOUTS.map((layout) => (
+            <SelectionCard
+              key={layout.id}
+              title={layout.title}
+              description={layout.description}
+              selected={selectedHero === layout.id}
+              available={layout.available}
+              onSelect={() => setSelectedHero(layout.id)}
+              preview={<HeroPreview variant={layout.id} />}
             />
           ))}
         </div>
@@ -520,6 +548,38 @@ function HeaderPreview({ variant }: { variant: string }) {
         {variant === "split" && <div className="h-2.5 w-6 rounded bg-slate-300" />}
       </div>
       <div className="h-8 rounded bg-slate-100" />
+    </div>
+  );
+}
+
+function HeroPreview({ variant }: { variant: string }) {
+  const notices = (
+    <div className="flex h-full flex-col overflow-hidden rounded-md border border-slate-200 bg-white">
+      <div className="h-3 bg-slate-500" />
+      <div className="flex flex-1 flex-col justify-center gap-1 p-1.5">
+        <div className="h-2 rounded-sm border border-slate-200" />
+        <div className="h-2 rounded-sm border border-slate-200" />
+        <div className="h-2 rounded-sm border border-slate-200" />
+      </div>
+      <div className="mx-auto mb-1 h-1.5 w-8 rounded-full border border-slate-300" />
+    </div>
+  );
+  if (variant === "split-notices") {
+    return (
+      <div className="grid h-24 grid-cols-[2fr_1fr] gap-1.5 p-2">
+        <div className="rounded-md bg-gradient-to-br from-slate-400 to-slate-600" />
+        {notices}
+      </div>
+    );
+  }
+  return (
+    <div className="flex h-24 flex-col gap-1.5 p-2">
+      <div className="flex-1 rounded-md bg-gradient-to-br from-slate-400 to-slate-600" />
+      <div className="grid h-5 grid-cols-3 gap-1">
+        <div className="rounded-sm border border-slate-200 bg-white" />
+        <div className="rounded-sm border border-slate-200 bg-white" />
+        <div className="rounded-sm border border-slate-200 bg-white" />
+      </div>
     </div>
   );
 }

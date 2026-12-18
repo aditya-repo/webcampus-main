@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { NavIcon } from "@/components/ui/nav-icon";
 import type { NavigationV1Data, NavItemV1 } from "@/data/v1/types";
 
 type NavbarV1Props = {
@@ -43,6 +44,12 @@ function ExternalIcon() {
       <path d="M9.4 2.6 5.5 6.5" stroke="currentColor" strokeWidth="1.2" />
     </svg>
   );
+}
+
+/** The icon the college chose for this link, when it is set to show. */
+function ItemIcon({ item }: { item: NavItemV1 }) {
+  if (!item.icon) return null;
+  return <NavIcon name={item.icon} className="mr-1.5 h-4 w-4 shrink-0" />;
 }
 
 function itemMatches(item: NavItemV1, currentPath: string): boolean {
@@ -91,6 +98,7 @@ function NavAnchor({
       aria-current={kind === "page" && active ? "page" : undefined}
     >
       <span className="flex items-center">
+        <ItemIcon item={item} />
         {item.label}
         {external ? <ExternalIcon /> : null}
       </span>
@@ -133,7 +141,10 @@ function ChildLinks({
                     : "px-4 pt-2 pb-1 text-[11px] font-semibold tracking-wide text-slate-400 uppercase"
                 }
               >
-                {child.label}
+                <span className="flex items-center">
+                  <ItemIcon item={child} />
+                  {child.label}
+                </span>
               </p>
               {child.children && child.children.length > 0 ? (
                 <ChildLinks
@@ -176,6 +187,7 @@ function ChildLinks({
               }
               aria-current={active ? "page" : undefined}
             >
+              <ItemIcon item={child} />
               {child.label}
               {external ? <ExternalIcon /> : null}
             </a>
@@ -256,6 +268,7 @@ export function NavbarV1({ data, currentPath = "/" }: NavbarV1Props) {
                     }`}
                     aria-haspopup="menu"
                   >
+                    <ItemIcon item={item} />
                     {item.label}
                     <ChevronDown />
                     {active ? (
@@ -306,7 +319,10 @@ export function NavbarV1({ data, currentPath = "/" }: NavbarV1Props) {
                   <li key={`mobile-${navItemKey(item, index)}`}>
                     {kind === "dropdown" ? (
                       <p className="flex items-center justify-between border-b border-white/10 px-4 py-3.5 text-sm font-medium text-white">
-                        {item.label}
+                        <span className="flex items-center">
+                          <ItemIcon item={item} />
+                          {item.label}
+                        </span>
                         <ChevronDown className="h-3 w-3 opacity-80" />
                       </p>
                     ) : (

@@ -20,6 +20,8 @@ import {
   Bold,
   ClipboardList,
   Code,
+  Columns2,
+  Columns3,
   FileText,
   Heading1,
   Heading2,
@@ -43,6 +45,7 @@ import {
   Table as TableIcon,
   Trash2,
   Underline as UnderlineIcon,
+  Rows3,
   Undo2,
   Users,
 } from "lucide-react";
@@ -53,6 +56,7 @@ import type { CollegeMediaRecord } from "@/lib/api/college-media";
 import { CONTACT_FORM_TYPES } from "@/shared/validation/college-contact-message.validation";
 import { STAFF_TYPES } from "@/shared/validation/college-faculty.validation";
 
+import { activeColumnCount, ColumnNode, ColumnsNode, removeColumns, setColumns } from "./columns-node";
 import { ContactFormNode } from "./contact-form-node";
 import { StaffListNode } from "./staff-list-node";
 import { LinkDialog, MediaLibraryDialog } from "./editor-dialogs";
@@ -67,12 +71,17 @@ type LinkDraft = { url: string; newTab: boolean };
 
 const HEADING_LEVELS = [1, 2, 3, 4] as const;
 
+const COLUMN_OPTIONS = [
+  { count: 2, label: "2 columns", Icon: Columns2 },
+  { count: 3, label: "3 columns", Icon: Columns3 },
+] as const;
+
 export function normalizePageContent(html: string): string | null {
   const text = html
     .replace(/<[^>]*>/g, "")
     .replace(/&nbsp;/gi, " ")
     .trim();
-  const hasStructure = /<(table|img|hr|ul|ol|blockquote|pre|h[1-6])\b|data-contact-form=|data-staff-list=/i.test(html);
+  const hasStructure = /<(table|img|hr|ul|ol|blockquote|pre|h[1-6])\b|data-contact-form=|data-staff-list=|data-columns=/i.test(html);
   return text.length === 0 && !hasStructure ? null : html;
 }
 
@@ -81,7 +90,7 @@ export function PageContentEditor({ tenantId, initialHtml, onChange }: PageConte
   onChangeRef.current = onChange;
   const [linkDraft, setLinkDraft] = useState<LinkDraft | null>(null);
   const [mediaKind, setMediaKind] = useState<"image" | "document" | null>(null);
-  const [blockMenu, setBlockMenu] = useState<"form" | "staff" | null>(null);
+  const [blockMenu, setBlockMenu] = useState<"form" | "staff" | "columns" | null>(null);
 
   const editorInstance = useEditor({
     immediatelyRender: false,
@@ -110,6 +119,8 @@ export function PageContentEditor({ tenantId, initialHtml, onChange }: PageConte
       TableCell,
       ContactFormNode,
       StaffListNode,
+      ColumnsNode,
+      ColumnNode,
     ],
     content: initialHtml,
     editorProps: {
@@ -134,6 +145,7 @@ export function PageContentEditor({ tenantId, initialHtml, onChange }: PageConte
   }, [editor, initialHtml]);
 
   const inTable = editor?.isActive("table") ?? false;
+  const columnCount = activeColumnCount(editor);
 
   return (
     <div className="page-editor overflow-hidden rounded-lg border border-slate-200">
@@ -500,6 +512,78 @@ export function PageContentEditor({ tenantId, initialHtml, onChange }: PageConte
                       {type.label}
                     </button>
                   ))}
+                </div>
+              </>
+            ) : null}
+          </span>
+          <span className="relative">
+            <ToolButton
+              label="Columns"
+              active={blockMenu === "columns" || columnCount !== null}
+              disabled={!editor}
+              onClick={() => setBlockMenu((open) => (open === "columns" ? null : "columns"))}
+            >
+              {columnCount === 3 ? (
+                <Columns3 className="h-3.5 w-3.5" strokeWidth={2} />
+              ) : (
+                <Columns2 className="h-3.5 w-3.5" strokeWidth={2} />
+              )}
+            </ToolButton>
+            {blockMenu === "columns" && editor ? (
+              <>
+                <button
+                  type="button"
+                  aria-label="Close"
+                  tabIndex={-1}
+                  className="fixed inset-0 z-40 cursor-default"
+                  onClick={() => setBlockMenu(null)}
+                />
+                <div
+                  role="menu"
+                  className="absolute top-8 left-0 z-50 w-60 overflow-hidden rounded-lg border border-slate-200 bg-white py-1 shadow-lg"
+                  onKeyDown={(event) => event.key === "Escape" && setBlockMenu(null)}
+                >
+                  <p className="px-3 pt-1.5 pb-1 text-[11px] font-semibold tracking-wide text-slate-400 uppercase">
+                    {columnCount ? "Column layout" : "Insert columns"}
+                  </p>
+                  {COLUMN_OPTIONS.map((option) => (
+                    <button
+                      key={option.count}
+                      type="button"
+                      role="menuitem"
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={() => {
+                        setColumns(editor, option.count);
+                        setBlockMenu(null);
+                      }}
+                      className={cn(
+                        "flex w-full items-center gap-2 px-3 py-1.5 text-left text-[12.5px] text-slate-700 hover:bg-slate-50",
+                        columnCount === option.count && "font-semibold text-slate-900",
+                      )}
+                    >
+                      <option.Icon className="h-3.5 w-3.5 text-slate-500" strokeWidth={2} aria-hidden />
+                      {option.label}
+                    </button>
+                  ))}
+                  {columnCount ? (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={() => {
+                        removeColumns(editor);
+                        setBlockMenu(null);
+                      }}
+                      className="flex w-full items-center gap-2 border-t border-slate-100 px-3 py-1.5 text-left text-[12.5px] text-slate-700 hover:bg-slate-50"
+                    >
+                      <Rows3 className="h-3.5 w-3.5 text-slate-500" strokeWidth={2} aria-hidden />
+                      Remove columns (keep content)
+                    </button>
+                  ) : (
+                    <p className="px-3 pt-1 pb-1.5 text-[11px] leading-snug text-slate-400">
+                      Side by side on desktop, stacked on phones.
+                    </p>
+                  )}
                 </div>
               </>
             ) : null}

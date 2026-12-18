@@ -93,6 +93,22 @@ export const FOOTER_LAYOUTS: LayoutOption[] = [
   },
 ];
 
+/** Homepage top section: the carousel alone, or the carousel with notices beside it. */
+export const HERO_LAYOUTS: LayoutOption[] = [
+  {
+    id: "full-width",
+    title: "Full-width carousel",
+    description: "Carousel across the page; notices in the row below",
+    available: true,
+  },
+  {
+    id: "split-notices",
+    title: "Carousel + notices",
+    description: "Carousel on the left, Latest Notices panel on the right",
+    available: true,
+  },
+];
+
 export function pickAvailable(
   options: LayoutOption[],
   current: string | undefined,

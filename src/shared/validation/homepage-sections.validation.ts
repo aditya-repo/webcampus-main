@@ -82,17 +82,73 @@ export const footerLinksSchema = z.object({
   importantLinks: footerLinkColumnSchema,
 });
 
+export const courseItemSchema = z.object({
+  id: z.string().trim().min(1).max(80),
+  title: z.string().trim().min(1, "Course name is required").max(120),
+  /** Free text, e.g. "4 Years (8 Semesters)". */
+  duration: z.string().trim().max(80).default(""),
+  /** Optional page the card links to, e.g. a course detail page. */
+  href: z.string().trim().max(500).default(""),
+  imageMediaId: z.string().trim().min(1).max(80).nullable().default(null),
+});
+
+export const coursesSchema = z.object({
+  /** Off by default: the homepage shows the section only when a college turns it on. */
+  enabled: z.boolean(),
+  eyebrow: z.string().trim().max(60).default(""),
+  sectionTitle: sectionTitle,
+  subtitle: z.string().trim().max(200).default(""),
+  items: z.array(courseItemSchema).max(24),
+});
+
+/** Badge colours for a leader's role; "primary" follows the college's theme colour. */
+export const LEADER_BADGE_COLORS = [
+  "primary",
+  "red",
+  "amber",
+  "green",
+  "cyan",
+  "blue",
+  "violet",
+  "dark",
+] as const;
+
+export const leaderItemSchema = z.object({
+  id: z.string().trim().min(1).max(80),
+  name: z.string().trim().min(1, "Name is required").max(120),
+  /** Shown in the badge, e.g. "Principal". */
+  role: z.string().trim().min(1, "Role is required").max(120),
+  badgeColor: z.enum(LEADER_BADGE_COLORS).default("primary"),
+  photoMediaId: z.string().trim().min(1).max(80).nullable().default(null),
+});
+
+export const leadershipSchema = z.object({
+  /** Off by default: the homepage shows the section only when a college turns it on. */
+  enabled: z.boolean(),
+  eyebrow: z.string().trim().max(60).default(""),
+  sectionTitle: sectionTitle,
+  subtitle: z.string().trim().max(200).default(""),
+  items: z.array(leaderItemSchema).max(24),
+});
+
 export const homepageSectionsSchema = z
   .object({
     noticeUpdates: noticeUpdatesSchema.optional(),
     importantLinks: importantLinksSchema.optional(),
     footerLinks: footerLinksSchema.optional(),
+    courses: coursesSchema.optional(),
+    leadership: leadershipSchema.optional(),
   })
-  .refine((value) => value.noticeUpdates || value.importantLinks || value.footerLinks, {
-    message: "At least one section is required",
-  });
+  .refine(
+    (value) => Object.values(value).some((section) => section !== undefined),
+    { message: "At least one section is required" },
+  );
 
 export type NoticeUpdatesInput = z.infer<typeof noticeUpdatesSchema>;
 export type ImportantLinksInput = z.infer<typeof importantLinksSchema>;
 export type FooterLinksInput = z.infer<typeof footerLinksSchema>;
+export type CourseItemInput = z.infer<typeof courseItemSchema>;
+export type CoursesInput = z.infer<typeof coursesSchema>;
+export type LeaderItemInput = z.infer<typeof leaderItemSchema>;
+export type LeadershipInput = z.infer<typeof leadershipSchema>;
 export type HomepageSectionsInput = z.infer<typeof homepageSectionsSchema>;

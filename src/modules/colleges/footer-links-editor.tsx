@@ -15,7 +15,7 @@ const FALLBACK: FooterLinksInput = {
   quickLinks: {
     title: "Quick Links",
     links: [
-      { id: "quick-sitemap", label: "Sitemap", href: "#sitemap" },
+      { id: "quick-sitemap", label: "Sitemap", href: "/sitemap.xml" },
       { id: "quick-rti", label: "RTI", href: "#rti" },
       { id: "quick-icc", label: "ICC", href: "#icc" },
       { id: "quick-sc-st", label: "SC/ST Cell", href: "#sc-st-cell" },

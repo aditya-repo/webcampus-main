@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { SkeletonImage } from "@/components/ui/skeleton-image";
 import { AboutIitV1 } from "@/components/widgets/v1/about/AboutIitV1";
 import { VisionMissionV1 } from "@/components/widgets/v1/vision-mission/VisionMissionV1";
 import type { AboutIntroRowV1Data } from "@/data/v1/types";
@@ -16,7 +16,7 @@ export function AboutIntroRowV1({ data }: AboutIntroRowV1Props) {
     >
       <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 sm:px-6 lg:grid-cols-3 lg:gap-10 lg:px-8">
         <div className="relative min-h-[200px] overflow-hidden rounded-lg sm:min-h-[240px] lg:min-h-[280px]">
-          <Image
+          <SkeletonImage
             src={data.imageSrc}
             alt={data.imageAlt}
             fill

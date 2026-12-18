@@ -25,7 +25,7 @@ import {
 import { AdminSectionCard } from "./admin-section-card";
 import { GalleryManagementSection } from "./gallery-management-section";
 
-type MediaSlotKey = "logo" | "principal" | "collegeImage";
+type MediaSlotKey = "logo" | "favicon" | "principal" | "collegeImage";
 
 type MediaUploadsViewProps = {
   tenantId: string;
@@ -41,6 +41,11 @@ const SLOT_META: Record<
     description: "Shown in the site header. Stored in DigitalOcean Spaces.",
     hint: "Square or wide PNG/SVG/WebP, up to 8 MB.",
   },
+  favicon: {
+    title: "Favicon",
+    description: "The small icon in the browser tab and bookmarks for your website.",
+    hint: "Square ICO, PNG or SVG, ideally 512×512 px (at least 48×48).",
+  },
   principal: {
     title: "Principal photo",
     description: "Official portrait for leadership sections and future profile blocks.",
@@ -52,6 +57,25 @@ const SLOT_META: Record<
     hint: "Landscape JPG or WebP, up to 8 MB.",
   },
 };
+
+const SLOT_PATCH_KEY = {
+  logo: "logoMediaId",
+  favicon: "faviconMediaId",
+  principal: "principalMediaId",
+  collegeImage: "collegeImageMediaId",
+} as const satisfies Record<MediaSlotKey, string>;
+
+const EMPTY_ASSIGNMENT: SiteMediaAssignment = {
+  mediaId: null,
+  fileName: null,
+  url: null,
+  readUrl: null,
+  byteSize: null,
+  updatedAt: null,
+};
+
+const IMAGE_ACCEPT = "image/jpeg,image/png,image/gif,image/webp,image/svg+xml";
+const FAVICON_ACCEPT = ".ico,image/x-icon,image/vnd.microsoft.icon,image/png,image/svg+xml,image/webp";
 
 function previewSrc(assignment: SiteMediaAssignment) {
   return collegeAdminMediaPreviewUrl(assignment);
@@ -84,12 +108,8 @@ function SingleSlotSection({
   const meta = SLOT_META[slot];
   const src = previewSrc(assignment);
 
-  const patchKey =
-    slot === "logo"
-      ? "logoMediaId"
-      : slot === "principal"
-        ? "principalMediaId"
-        : "collegeImageMediaId";
+  const patchKey = SLOT_PATCH_KEY[slot];
+  const accept = slot === "favicon" ? FAVICON_ACCEPT : IMAGE_ACCEPT;
 
   async function applyMediaId(mediaId: string | null) {
     onBusy(true);
@@ -140,10 +160,10 @@ function SingleSlotSection({
 
   return (
     <AdminSectionCard title={meta.title} description={meta.description} className="h-full">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+      <div className="flex h-full flex-col gap-4">
         <div
           className={cn(
-            "relative flex h-36 w-full shrink-0 items-center justify-center overflow-hidden rounded-lg border border-dashed border-slate-200 bg-slate-50 sm:h-32 sm:w-48",
+            "relative flex h-44 w-full shrink-0 items-center justify-center overflow-hidden rounded-lg border border-dashed border-slate-200 bg-slate-50",
             src ? "border-solid border-slate-200 bg-white" : "",
           )}
         >
@@ -158,21 +178,30 @@ function SingleSlotSection({
           )}
         </div>
 
-        <div className="min-w-0 flex-1 space-y-3">
-          <p className="text-[12px] text-slate-500">{meta.hint}</p>
+        <div className="flex min-w-0 flex-1 flex-col gap-3">
           {assignment.fileName ? (
-            <p className="truncate text-[12.5px] font-medium text-slate-800">{assignment.fileName}</p>
+            <div className="flex min-w-0 items-baseline justify-between gap-3">
+              <p
+                className="min-w-0 truncate text-[12.5px] font-medium text-slate-800"
+                title={assignment.fileName}
+              >
+                {assignment.fileName}
+              </p>
+              {formatBytes(assignment.byteSize) ? (
+                <p className="shrink-0 text-[11px] text-slate-400">
+                  {formatBytes(assignment.byteSize)}
+                </p>
+              ) : null}
+            </div>
           ) : null}
-          {formatBytes(assignment.byteSize) ? (
-            <p className="text-[11px] text-slate-400">{formatBytes(assignment.byteSize)}</p>
-          ) : null}
+          <p className="text-[12px] text-slate-500">{meta.hint}</p>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="mt-auto flex flex-wrap gap-2">
             <button
               type="button"
               disabled={busy}
               onClick={() => inputRef.current?.click()}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-sidebar px-3 text-[12.5px] font-medium text-white hover:bg-slate-800 disabled:opacity-60"
+              className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg bg-sidebar px-3 text-[12.5px] font-medium text-white hover:bg-slate-800 disabled:opacity-60"
             >
               <Upload className="h-4 w-4" />
               {assignment.mediaId ? "Replace image" : "Upload image"}
@@ -182,7 +211,7 @@ function SingleSlotSection({
                 type="button"
                 disabled={busy}
                 onClick={() => void onRemove()}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-[12.5px] font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+                className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 px-3 text-[12.5px] font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"
               >
                 <Trash2 className="h-4 w-4" />
                 Remove
@@ -195,7 +224,7 @@ function SingleSlotSection({
       <input
         ref={inputRef}
         type="file"
-        accept="image/jpeg,image/png,image/gif,image/webp,image/svg+xml"
+        accept={accept}
         className="hidden"
         onChange={(event) => void onFileSelected(event.target.files)}
       />
@@ -277,11 +306,19 @@ function MediaUploadsViewInner({ tenantId, initial }: MediaUploadsViewProps) {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 items-stretch gap-5 md:grid-cols-3">
+      <div className="grid grid-cols-1 items-stretch gap-5 md:grid-cols-2 xl:grid-cols-4">
         <SingleSlotSection
           tenantId={tenantId}
           slot="logo"
           assignment={data.logo}
+          busy={busy}
+          onBusy={setBusy}
+          onUpdated={setData}
+        />
+        <SingleSlotSection
+          tenantId={tenantId}
+          slot="favicon"
+          assignment={data.favicon ?? EMPTY_ASSIGNMENT}
           busy={busy}
           onBusy={setBusy}
           onUpdated={setData}
@@ -383,7 +420,7 @@ function MediaUploadsViewInner({ tenantId, initial }: MediaUploadsViewProps) {
       />
 
       <p className="text-[11px] text-slate-400">
-        Logo, carousel, and gallery files are managed here. All uploads use DigitalOcean Spaces.
+        Logo, favicon, carousel, and gallery files are managed here. All uploads use DigitalOcean Spaces.
       </p>
     </div>
   );

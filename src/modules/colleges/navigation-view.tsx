@@ -37,11 +37,13 @@ import type { FooterLinksInput } from "@/shared/validation/homepage-sections.val
 
 import { FooterLinksEditor } from "./footer-links-editor";
 
+import { NavIconPicker } from "./nav-icon-picker";
 import { findNavItem, mergeNavTreeContent, patchNavItemContent } from "./navigation-data";
 import { normalizePageContent, PageContentEditor } from "./page-content-editor";
 import type { CollegeDetail } from "./types";
+import { PageSeoFields, pageSeoFrom, pageSeoPayload, type PageSeoValue } from "./page-seo-fields";
 
-const EDIT_TABS = ["General", "Advanced"] as const;
+const EDIT_TABS = ["General", "SEO"] as const;
 
 type NavigationViewProps = {
   college: CollegeDetail;
@@ -98,9 +100,12 @@ export function NavigationView({ college, initialItems, initialFooterLinks }: Na
   );
   const [displayOrder, setDisplayOrder] = useState(initialItems[0]?.displayOrder ?? 1);
   const [openInNewTab, setOpenInNewTab] = useState(initialItems[0]?.openInNewTab ?? false);
+  const [icon, setIcon] = useState<string | null>(initialItems[0]?.icon ?? null);
+  const [showIcon, setShowIcon] = useState(initialItems[0]?.showIcon ?? false);
   const [visibility, setVisibility] = useState<CollegeNavItemRecord["visibility"]>(
     initialItems[0]?.visibility ?? "show",
   );
+  const [seo, setSeo] = useState<PageSeoValue>(() => pageSeoFrom(initialItems[0] ?? {}));
   const [saving, setSaving] = useState(false);
   const [contentHtml, setContentHtml] = useState(initialItems[0]?.content ?? "");
   const [contentDirty, setContentDirty] = useState(false);
@@ -240,10 +245,11 @@ export function NavigationView({ college, initialItems, initialFooterLinks }: Na
   }, [menuType, slug, isSelectedProtected, isSelectedHome]);
 
   useEffect(() => {
-    if (isSelectedProtected && activeEditTab === "Advanced") {
+    // The built-in gallery and menu-only items (dropdowns, outside links) have no page of their own to describe.
+    if (activeEditTab === "SEO" && (isSelectedProtected || (selectedItem && selectedItem.itemType !== "page"))) {
       setActiveEditTab("General");
     }
-  }, [isSelectedProtected, activeEditTab]);
+  }, [isSelectedProtected, activeEditTab, selectedItem]);
 
   useEffect(() => {
     setItems(initialItems);
@@ -261,7 +267,10 @@ export function NavigationView({ college, initialItems, initialFooterLinks }: Na
     setMenuType(selectedItem.itemType);
     setDisplayOrder(selectedItem.displayOrder);
     setOpenInNewTab(selectedItem.openInNewTab);
+    setIcon(selectedItem.icon ?? null);
+    setShowIcon(selectedItem.showIcon ?? false);
     setVisibility(selectedItem.visibility);
+    setSeo(pageSeoFrom(selectedItem));
   }, [selectedItem]);
 
   useEffect(() => {
@@ -398,6 +407,8 @@ export function NavigationView({ college, initialItems, initialFooterLinks }: Na
         content: selectedItem.content,
         visibility: selectedItem.visibility,
         openInNewTab: selectedItem.openInNewTab,
+        icon: selectedItem.icon,
+        showIcon: selectedItem.showIcon,
         displayOrder: selectedItem.displayOrder + 1,
       });
       applyDocument(document.items, document.focusId);
@@ -436,9 +447,21 @@ export function NavigationView({ college, initialItems, initialFooterLinks }: Na
         displayOrder,
         openInNewTab,
         visibility,
+        icon,
+        showIcon,
       });
       applyDocument(document.items, document.focusId);
       toastSuccess("Menu item updated");
+    }, { mapFieldErrors: true });
+  }
+
+  function handleSaveSeo(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!selectedId) return;
+    runMenuAction(async () => {
+      const document = await updateNavItem(college.id, selectedId, pageSeoPayload(seo));
+      applyDocument(document.items, document.focusId);
+      toastSuccess("SEO saved");
     }, { mapFieldErrors: true });
   }
 
@@ -580,7 +603,11 @@ export function NavigationView({ college, initialItems, initialFooterLinks }: Na
 
           <div className="overflow-x-auto border-b border-slate-100">
             <div className="flex min-w-max gap-2.5">
-              {EDIT_TABS.filter((tab) => !(isSelectedProtected && tab === "Advanced")).map((tab) => (
+              {EDIT_TABS.filter(
+                (tab) =>
+                  tab !== "SEO" ||
+                  (!isSelectedProtected && (!selectedItem || selectedItem.itemType === "page")),
+              ).map((tab) => (
                 <button
                   key={tab}
                   type="button"
@@ -686,6 +713,13 @@ export function NavigationView({ college, initialItems, initialFooterLinks }: Na
                 <Toggle checked={openInNewTab} onChange={setOpenInNewTab} />
               </label>
 
+              <NavIconPicker
+                icon={icon}
+                showIcon={showIcon}
+                onIconChange={setIcon}
+                onShowIconChange={setShowIcon}
+              />
+
               <fieldset>
                 <span className="text-[11px] font-medium text-slate-700">Visibility</span>
                 <div className="mt-1 space-y-1 text-[11px] text-slate-700">
@@ -758,6 +792,8 @@ export function NavigationView({ college, initialItems, initialFooterLinks }: Na
                     setMenuType(selectedItem.itemType);
                     setDisplayOrder(selectedItem.displayOrder);
                     setOpenInNewTab(selectedItem.openInNewTab);
+                    setIcon(selectedItem.icon ?? null);
+                    setShowIcon(selectedItem.showIcon ?? false);
                     setVisibility(selectedItem.visibility);
                   }}
                   className="h-8 rounded-md border border-slate-200 text-[12px] font-medium text-slate-700 hover:bg-slate-50"
@@ -769,11 +805,34 @@ export function NavigationView({ college, initialItems, initialFooterLinks }: Na
           ) : activeEditTab === "General" ? (
             <p className="mt-2.5 text-[11.5px] text-slate-500">Select a menu item to edit it.</p>
           ) : (
-            <p className="mt-2.5 text-[11.5px] text-slate-500">
-              Public SEO (title, description, canonical URL, Open Graph, Twitter cards, and
-              structured data such as breadcrumbs and organization) is generated automatically for
-              navigation pages when the site is published.
-            </p>
+            selectedItem ? (
+              <form className="mt-2.5 space-y-3" onSubmit={handleSaveSeo}>
+                <PageSeoFields
+                  compact
+                  value={seo}
+                  onChange={(next) => {
+                    setSeo(next);
+                    setFieldErrors((current) => ({ ...current, seoTitle: undefined, seoDescription: undefined }));
+                  }}
+                  fallbackTitle={isSelectedHome ? college.name : `${selectedItem.label} | ${college.name}`}
+                  fallbackDescription="The start of this page's content."
+                  path={selectedItem.slug ?? "/"}
+                  errors={{ seoTitle: fieldErrors.seoTitle, seoDescription: fieldErrors.seoDescription }}
+                />
+                <p className="text-[10.5px] leading-relaxed text-slate-500">
+                  Link previews, the canonical address and structured data are still added automatically.
+                </p>
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="h-8 w-full rounded-md bg-sidebar text-[12px] font-medium text-white hover:bg-slate-800 disabled:opacity-60"
+                >
+                  {saving ? "Saving…" : "Save SEO"}
+                </button>
+              </form>
+            ) : (
+              <p className="mt-2.5 text-[11.5px] text-slate-500">Select a page to edit its SEO.</p>
+            )
           )}
         </section>
 

@@ -5,6 +5,8 @@ import {
   reservedCollegePathMessage,
 } from "@/shared/reserved-site-paths";
 
+import { noIndexSchema, seoDescriptionSchema, seoTitleSchema } from "./page-seo.validation";
+
 const titleSchema = z.string().trim().min(1, "Title is required").max(200);
 const slugSchema = z.string().trim().min(1, "Path is required").max(500);
 
@@ -44,11 +46,17 @@ export const createCollegeSitePageSchema = z
     title: titleSchema,
     slug: slugFieldSchema(),
     content: contentSchema,
+    seoTitle: seoTitleSchema,
+    seoDescription: seoDescriptionSchema,
+    noIndex: noIndexSchema,
   })
   .transform((value) => ({
     title: value.title,
     slug: normalizeSlugInput(value.slug) ?? value.slug,
     content: value.content ?? null,
+    seoTitle: value.seoTitle ?? null,
+    seoDescription: value.seoDescription ?? null,
+    noIndex: value.noIndex ?? false,
   }));
 
 export const updateCollegeSitePageSchema = z
@@ -56,8 +64,14 @@ export const updateCollegeSitePageSchema = z
     title: titleSchema.optional(),
     slug: slugFieldSchema().optional(),
     content: contentSchema,
+    seoTitle: seoTitleSchema,
+    seoDescription: seoDescriptionSchema,
+    noIndex: noIndexSchema,
   })
   .transform((value) => ({
+    ...(value.seoTitle !== undefined ? { seoTitle: value.seoTitle } : {}),
+    ...(value.seoDescription !== undefined ? { seoDescription: value.seoDescription } : {}),
+    ...(value.noIndex !== undefined ? { noIndex: value.noIndex } : {}),
     ...(value.title !== undefined ? { title: value.title } : {}),
     ...(value.slug !== undefined
       ? { slug: normalizeSlugInput(value.slug) ?? value.slug }

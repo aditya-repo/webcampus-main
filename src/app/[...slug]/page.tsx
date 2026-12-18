@@ -12,6 +12,7 @@ import {
 import {
   buildNavPageMetadata,
   buildPublicStructuredData,
+  collegeIcons,
   resolvePublicSiteOrigin,
 } from "@/lib/seo/public-page-seo";
 import { isReservedCollegeAdminPath } from "@/shared/reserved-site-paths";
@@ -38,7 +39,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params;
   const { site, page, path, sectionLabel } = await resolvePage(slug);
   const name = site.data.header.collegeNameEn;
-  if (!page) return { title: { absolute: `Page not found | ${name}` }, robots: { index: false } };
+  if (!page) {
+    return {
+      title: { absolute: `Page not found | ${name}` },
+      robots: { index: false },
+      ...collegeIcons(site.data.header.faviconUrl),
+    };
+  }
   const origin = await resolvePublicSiteOrigin();
   return buildNavPageMetadata({ data: site.data, page, path, origin, sectionLabel });
 }

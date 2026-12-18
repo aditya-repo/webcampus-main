@@ -27,6 +27,9 @@ export const metadata: Metadata = {
     default: "College website",
     template: "%s",
   },
+  // Kept in public/ rather than app/: an app/favicon.ico would override the
+  // favicon each college sets under Media uploads (see public-page-seo.ts).
+  icons: { icon: "/favicon.ico" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

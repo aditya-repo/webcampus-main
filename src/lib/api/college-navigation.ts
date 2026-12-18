@@ -10,7 +10,12 @@ export type CollegeNavItemRecord = {
   displayOrder: number;
   openInNewTab: boolean;
   visibility: "show" | "hide";
+  icon: string | null;
+  showIcon: boolean;
   content: string | null;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
+  noIndex?: boolean;
   children: CollegeNavItemRecord[];
 };
 
@@ -27,7 +32,12 @@ export type NavItemWritePayload = {
   displayOrder?: number;
   openInNewTab?: boolean;
   visibility?: CollegeNavItemRecord["visibility"];
+  icon?: string | null;
+  showIcon?: boolean;
   content?: string | null;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
+  noIndex?: boolean;
 };
 
 function navigationPath(_tenantId: string) {

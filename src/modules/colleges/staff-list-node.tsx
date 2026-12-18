@@ -62,7 +62,7 @@ function StaffListBlock({ node, updateAttributes, deleteNode, selected, editor }
       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-white text-slate-500 shadow-sm">
         <Users className="h-4 w-4" strokeWidth={1.75} aria-hidden />
       </span>
-      <div className="min-w-0 flex-1">
+      <div className="min-w-36 flex-1">
         <p className="text-[12.5px] font-semibold text-slate-800">Staff list: {label}</p>
         <p className="text-[11.5px] text-slate-500">
           Shows the {label.toLowerCase()} marked “Show on website” in the Faculty directory.
