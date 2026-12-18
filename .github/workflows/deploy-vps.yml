@@ -1,6 +1,9 @@
 name: Deploy WebCampus College Sites to VPS
 
 on:
+  # Every push to main deploys; it can also be run by hand from the Actions tab.
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -8,6 +11,7 @@ permissions:
 
 concurrency:
   group: webcampus-college-vps
+  # A running deploy always finishes; of the pushes made meanwhile, only the newest deploys next.
   cancel-in-progress: false
 
 jobs:

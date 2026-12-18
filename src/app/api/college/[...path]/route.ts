@@ -142,7 +142,7 @@ async function proxy(request: Request, context: RouteContext) {
     );
   }
 
-  // The public site is cached for up to a minute; show this change straight away.
+  // The public site is cached for up to an hour; show this change straight away.
   if (upstream.ok && method !== "GET" && method !== "HEAD" && !suffix.startsWith("messages")) {
     revalidateTag(siteConfigTag(await resolveCollegeLookup()), { expire: 0 });
   }
