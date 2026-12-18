@@ -20,7 +20,7 @@ const mediaCdnHostname =
  * Cloudflare's copy whenever a college changes, so edits still show at once.
  * Staff pages (/admin), the API and Next's own files never get it.
  */
-const EDGE_CACHE_SECONDS = 3600;
+const EDGE_CACHE_SECONDS = 1800; // 30 minutes
 
 const nextConfig: NextConfig = {
   async headers() {

@@ -254,7 +254,7 @@ export class PlatformApiError extends Error {
  * A safety net only: the control plane clears the cache whenever a college
  * changes (POST /api/revalidate), and the college admin does after each save.
  */
-export const SITE_CONFIG_REVALIDATE_SECONDS = 3600;
+export const SITE_CONFIG_REVALIDATE_SECONDS = 1800; // 30 minutes
 
 /** On every college's cached site config, so one call can clear them all. */
 export const SITE_CONFIG_ALL_TAG = "site-config:all";
@@ -269,7 +269,7 @@ export function siteConfigTag(lookup: { slug: string } | { domain: string }) {
 }
 
 /**
- * Loads a college's published site. The response is cached for up to an hour
+ * Loads a college's published site. The response is cached for up to 30 minutes
  * per slug or domain (the query string is part of the cache key, so colleges
  * never share an entry). Only successful responses are cached, so an unknown
  * hostname is checked again on every request.
