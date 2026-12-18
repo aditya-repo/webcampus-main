@@ -8,6 +8,24 @@ next_link="$app_dir/.current-next"
 service=webcampus-college.service
 health_url=http://127.0.0.1:3001/api/health
 
+# Old releases each hold a full node_modules and build (about 1 GB), so keep
+# only the live one, this new one and the two before them; otherwise the disk
+# fills up and npm ci fails with ENOSPC. Runs first, to make room for this build.
+prune_releases() {
+  local keep=2 dir
+  while IFS= read -r dir; do
+    # -ef compares the folders themselves, however their paths are written.
+    [[ "$dir" -ef "$current" || "$dir" -ef "$release_dir" ]] && continue
+    if ((keep > 0)); then
+      keep=$((keep - 1))
+      continue
+    fi
+    rm -rf -- "$dir"
+  done < <(find "$app_dir/releases" -mindepth 1 -maxdepth 1 -type d -printf '%T@ %p\n' | sort -rn | cut -d' ' -f2-)
+}
+prune_releases
+df -h "$app_dir" | tail -1
+
 cd "$release_dir"
 env_file="$app_dir/shared/.env.production"
 if [[ ! -r "$env_file" ]]; then
