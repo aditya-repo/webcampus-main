@@ -7,6 +7,7 @@ import { collegeV1Theme } from "@/data/v1/types";
 import type {
   CoursesV1Data,
   LeadershipV1Data,
+  PrincipalMessageV1Data,
   CollegeSiteV1Data,
   FooterContactLineV1,
   NavItemKindV1,
@@ -17,7 +18,7 @@ import type {
 
 import { isReservedCollegeAdminPath, normalizeCollegeSitePath, SYSTEM_GALLERY_NAV_PATH } from "@/shared/reserved-site-paths";
 
-import { resolveImplementedLayout, type HeroLayout } from "./layouts";
+import { resolveImplementedLayout, type HeaderLayout, type HeroLayout, type TemplateId } from "./layouts";
 import {
   fetchPublishedSiteConfig,
   type PublishedBrandingV1,
@@ -30,8 +31,10 @@ import {
 } from "./site-config";
 
 export type ResolvedBranding = {
-  templateId: "classic";
-  headerLayout: "standard";
+  /** Appearance template; CollegeChrome sets it as data-appearance for globals.css. */
+  templateId: TemplateId;
+  /** Desktop menu bar always; "sidebar-*" opens the phone/tablet menu as a side drawer. */
+  headerLayout: HeaderLayout;
   footerLayout: "extended";
   /** Homepage top section: carousel alone, or carousel with the notices panel. */
   heroLayout: HeroLayout;
@@ -200,6 +203,38 @@ function toCourses(courses: PublishedCoursesV1 | null | undefined): CoursesV1Dat
       href,
       imageUrl,
     })),
+  };
+}
+
+/**
+ * The principal's card for the "Carousel + notices" layout. Until the college
+ * writes a message, a short neutral welcome stands in, as other homepage
+ * sections do with their default text.
+ */
+function toPrincipalMessage(config: PublishedSiteConfigV1): PrincipalMessageV1Data {
+  const photoUrl = config.siteImages?.principalImageUrl?.trim() || null;
+  const principal = config.principalMessage;
+  if (principal?.message?.trim()) {
+    return {
+      sectionTitle: principal.sectionTitle,
+      name: principal.name,
+      designation: principal.designation,
+      message: principal.message,
+      readMoreHref: principal.readMoreHref,
+      photoUrl,
+    };
+  }
+  const collegeName = config.profile?.collegeName?.trim() || config.tenant.name;
+  return {
+    sectionTitle: "Principal's Message",
+    name: "",
+    designation: "Principal",
+    message:
+      `Welcome to ${collegeName}. We are committed to academic excellence, strong values and ` +
+      "the all-round development of every student. Our dedicated faculty and supportive campus " +
+      "help students discover their potential and prepare for a meaningful future.",
+    readMoreHref: "",
+    photoUrl,
   };
 }
 
@@ -396,6 +431,7 @@ export function applyPublishedConfig(
     importantLinks: config.importantLinks ?? base.importantLinks,
     courses: toCourses(config.courses),
     leadership: toLeadership(config.leadership),
+    principalMessage: toPrincipalMessage(config),
     campusGallery: mergeCampusGallery(base.campusGallery, config.siteImages),
     galleryPage: mergeGalleryPage(base.galleryPage, config.siteImages),
   };

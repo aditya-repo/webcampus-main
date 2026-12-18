@@ -116,6 +116,8 @@ export type PublishedSiteConfigV1 = {
   courses?: PublishedCoursesV1 | null;
   /** Present only when the college turned on "Our College Leadership" and listed someone. */
   leadership?: PublishedLeadershipV1 | null;
+  /** Present only once the college has written the principal's message. */
+  principalMessage?: PublishedPrincipalMessageV1 | null;
   staff?: PublishedStaffV1 | null;
 };
 
@@ -133,6 +135,14 @@ export type PublishedCoursesV1 = {
   sectionTitle: string;
   subtitle: string;
   items: PublishedCourseV1[];
+};
+
+export type PublishedPrincipalMessageV1 = {
+  sectionTitle: string;
+  name: string;
+  designation: string;
+  message: string;
+  readMoreHref: string;
 };
 
 export type PublishedLeaderV1 = {

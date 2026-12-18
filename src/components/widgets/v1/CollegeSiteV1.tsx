@@ -4,6 +4,7 @@ import { LeadershipV1 } from "@/components/widgets/v1/leadership/LeadershipV1";
 import { HeroWithNoticesV1 } from "@/components/widgets/v1/hero/HeroWithNoticesV1";
 import { BrandBarV1 } from "@/components/widgets/v1/brand-bar/BrandBarV1";
 import { CampusGalleryV1 } from "@/components/widgets/v1/gallery/CampusGalleryV1";
+import { LoginFormV1 } from "@/components/widgets/v1/login-form/LoginFormV1";
 import { AboutIntroRowV1 } from "@/components/widgets/v1/sections/AboutIntroRowV1";
 import { UtilityRowV1 } from "@/components/widgets/v1/sections/UtilityRowV1";
 import type { CollegeSiteV1Data } from "@/data/v1/types";
@@ -23,6 +24,9 @@ type CollegeSiteV1Props = {
  */
 export function CollegeSiteV1({ data, branding }: CollegeSiteV1Props) {
   const splitHero = branding.heroLayout === "split-notices";
+  // Split layout with a principal's message: links + principal photo + message,
+  // and the portal login takes Vision & Mission's place in the about row.
+  const principal = splitHero ? (data.principalMessage ?? null) : null;
   return (
     <CollegeChrome data={data} branding={branding} currentPath="/">
       {splitHero ? (
@@ -33,6 +37,7 @@ export function CollegeSiteV1({ data, branding }: CollegeSiteV1Props) {
       <CollegeScrollReveal delay={0}>
         <UtilityRowV1
           showNotices={!splitHero}
+          principal={principal}
           data={{
             noticeUpdates: data.noticeUpdates,
             importantLinks: data.importantLinks,
@@ -51,7 +56,10 @@ export function CollegeSiteV1({ data, branding }: CollegeSiteV1Props) {
         </CollegeScrollReveal>
       ) : null}
       <CollegeScrollReveal delay={80}>
-        <AboutIntroRowV1 data={data.aboutIntroRow} />
+        <AboutIntroRowV1
+          data={data.aboutIntroRow}
+          aside={principal ? <LoginFormV1 data={data.loginForm} /> : undefined}
+        />
       </CollegeScrollReveal>
       <CollegeScrollReveal delay={120}>
         <CampusGalleryV1 data={data.campusGallery} />

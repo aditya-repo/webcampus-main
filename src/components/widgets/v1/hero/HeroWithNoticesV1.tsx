@@ -50,7 +50,7 @@ function LatestNoticesPanel({ data }: { data: NoticeUpdatesV1Data }) {
     // On large screens the panel takes the carousel's height and its list scrolls.
     <div className="relative min-h-[320px]">
       <section
-        className="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm lg:absolute lg:inset-0"
+        className="cw-card flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm lg:absolute lg:inset-0"
         aria-labelledby="hero-notices-title"
       >
         <header className="flex items-center justify-between gap-3 bg-[var(--college-primary)] px-4 py-3.5 text-white sm:px-5">
@@ -108,7 +108,7 @@ function LatestNoticesPanel({ data }: { data: NoticeUpdatesV1Data }) {
         <footer className="border-t border-slate-100 px-4 py-3.5">
           <a
             href={data.viewAllHref}
-            className="mx-auto flex w-fit items-center gap-2 rounded-full border border-[var(--college-primary)] px-6 py-2 text-sm font-medium text-[var(--college-primary)] transition-colors hover:bg-[var(--college-primary)] hover:text-white"
+            className="cw-btn cw-btn-outline mx-auto flex w-fit items-center gap-2 rounded-full border border-[var(--college-primary)] px-6 py-2 text-sm font-medium text-[var(--college-primary)] transition-colors hover:bg-[var(--college-primary)] hover:text-white"
           >
             {data.viewAllLabel}
             <ArrowRight className="h-4 w-4" strokeWidth={2} aria-hidden />

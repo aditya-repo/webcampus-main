@@ -2,7 +2,8 @@ import { LogOut, VenetianMask } from "lucide-react";
 
 /**
  * Shown on every dashboard page while a platform admin impersonates: a green
- * border around the window and a bar to exit, which ends the session.
+ * border around the window and a small pill to exit, which ends the session.
+ * The full details (who, as whom, until when) are in the pill's tooltip.
  */
 export function ImpersonationFrame({
   impersonator,
@@ -24,19 +25,25 @@ export function ImpersonationFrame({
       />
       <div
         role="status"
-        className="fixed bottom-4 left-1/2 z-[101] flex max-w-[calc(100vw-2rem)] -translate-x-1/2 flex-wrap items-center gap-x-3 gap-y-2 rounded-full bg-emerald-600 py-2 pr-2 pl-4 text-[13px] text-white shadow-lg"
+        title={`Impersonating ${collegeName} as ${impersonator}. The session ends by ${endsAt}.`}
+        className="fixed bottom-3 left-1/2 z-[101] flex max-w-[calc(100vw-1.5rem)] -translate-x-1/2 items-center gap-2 rounded-full bg-emerald-600 py-1 pr-1 pl-2.5 text-[12px] text-white shadow-lg"
       >
-        <VenetianMask className="h-4 w-4 shrink-0" aria-hidden />
-        <span>
-          Impersonating <strong className="font-semibold">{collegeName}</strong> as {impersonator} · ends by {endsAt}
+        <VenetianMask className="h-3.5 w-3.5 shrink-0" aria-hidden />
+        <span className="sr-only">Impersonating</span>
+        <strong className="max-w-[14rem] truncate font-semibold">{collegeName}</strong>
+        <span className="shrink-0 text-white/80">
+          <span className="sr-only">as {impersonator}, ends by </span>
+          <span aria-hidden>· </span>
+          {endsAt}
         </span>
-        <form action="/api/college-auth/sign-out" method="post">
+        <form action="/api/college-auth/sign-out" method="post" className="shrink-0">
           <button
             type="submit"
-            className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[12px] font-semibold text-emerald-700 hover:bg-emerald-50"
+            aria-label="Exit impersonation"
+            className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-50"
           >
-            <LogOut className="h-3.5 w-3.5" aria-hidden />
-            Exit impersonation
+            <LogOut className="h-3 w-3" aria-hidden />
+            Exit
           </button>
         </form>
       </div>

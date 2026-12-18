@@ -167,13 +167,7 @@ export function LeadershipView({ tenantId, initial }: { tenantId: string; initia
       >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
-            {data.eyebrow ? (
-              <p className="text-[11px] font-semibold tracking-[0.14em] text-slate-500 uppercase">
-                {data.eyebrow}
-              </p>
-            ) : null}
-            <p className="mt-0.5 text-[16px] font-semibold text-slate-900">{data.sectionTitle}</p>
-            {data.subtitle ? <p className="mt-0.5 text-[12.5px] text-slate-500">{data.subtitle}</p> : null}
+            <p className="text-[16px] font-semibold text-slate-900">{data.sectionTitle}</p>
           </div>
           <button
             type="button"
@@ -181,7 +175,7 @@ export function LeadershipView({ tenantId, initial }: { tenantId: string; initia
             className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-[12.5px] font-medium text-slate-700 hover:bg-slate-50"
           >
             <Pencil className="h-3.5 w-3.5" />
-            Edit headings
+            Edit title
           </button>
         </div>
         {data.enabled && data.items.length === 0 ? (
@@ -258,14 +252,14 @@ export function LeadershipView({ tenantId, initial }: { tenantId: string; initia
         )}
       </AdminSectionCard>
 
-      <AdminEditDialog open={editingSection} title="Edit section headings" onClose={() => setEditingSection(false)}>
+      <AdminEditDialog open={editingSection} title="Edit section title" onClose={() => setEditingSection(false)}>
         <HeadingsForm
           key={editingSection ? "open" : "closed"}
           initial={data}
           saving={saving}
           onCancel={() => setEditingSection(false)}
           onSave={async (headings) => {
-            if (await save({ ...data, ...headings }, "Headings saved")) setEditingSection(false);
+            if (await save({ ...data, ...headings }, "Title saved")) setEditingSection(false);
           }}
         />
       </AdminEditDialog>
@@ -361,9 +355,9 @@ function HeadingsForm({
   onCancel: () => void;
   onSave: (headings: Pick<LeadershipRecord, "eyebrow" | "sectionTitle" | "subtitle">) => void;
 }) {
-  const [eyebrow, setEyebrow] = useState(initial.eyebrow);
+  const eyebrow = initial.eyebrow;
   const [sectionTitle, setSectionTitle] = useState(initial.sectionTitle);
-  const [subtitle, setSubtitle] = useState(initial.subtitle);
+  const subtitle = initial.subtitle;
 
   return (
     <form
@@ -374,20 +368,12 @@ function HeadingsForm({
       }}
     >
       <label className="block">
-        <span className="text-[12px] font-medium text-slate-700">Small heading</span>
-        <input value={eyebrow} maxLength={60} onChange={(e) => setEyebrow(e.target.value)} className={inputClass} placeholder="Meet Our Team" />
-      </label>
-      <label className="block">
         <span className="text-[12px] font-medium text-slate-700">
           Title <span className="text-red-500">*</span>
         </span>
         <input value={sectionTitle} required maxLength={80} onChange={(e) => setSectionTitle(e.target.value)} className={inputClass} />
       </label>
-      <label className="block">
-        <span className="text-[12px] font-medium text-slate-700">Subtitle</span>
-        <input value={subtitle} maxLength={200} onChange={(e) => setSubtitle(e.target.value)} className={inputClass} />
-      </label>
-      <FormButtons saving={saving} onCancel={onCancel} label="Save headings" />
+      <FormButtons saving={saving} onCancel={onCancel} label="Save title" />
     </form>
   );
 }

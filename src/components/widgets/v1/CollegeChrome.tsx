@@ -14,10 +14,6 @@ type CollegeChromeProps = {
   children: ReactNode;
 };
 
-const headerLayouts = {
-  standard: HeaderV1,
-} as const;
-
 const footerLayouts = {
   extended: FooterV1,
 } as const;
@@ -28,12 +24,15 @@ export function CollegeChrome({
   currentPath = "/",
   children,
 }: CollegeChromeProps) {
-  const Header = headerLayouts[branding?.headerLayout] ?? HeaderV1;
+  // The sidebar layouts change only the phone/tablet menu: it slides in from that side.
+  const mobileDrawer =
+    branding.headerLayout === "sidebar-left" ? "left" : branding.headerLayout === "sidebar-right" ? "right" : null;
   const Footer = footerLayouts[branding?.footerLayout] ?? FooterV1;
 
   return (
     <div
       className="college-site flex min-h-full flex-col bg-(--college-bg) text-(--college-text)"
+      data-appearance={branding.templateId}
       style={branding.style as CSSProperties}
     >
       {branding.fontStylesheetHref ? (
@@ -53,8 +52,8 @@ export function CollegeChrome({
           speed={branding.notice.speed}
         />
       ) : null}
-      <Header data={data.header} />
-      <NavbarV1 data={data.navigation} currentPath={currentPath} />
+      <HeaderV1 data={data.header} />
+      <NavbarV1 data={data.navigation} currentPath={currentPath} mobileDrawer={mobileDrawer} />
       <div className="flex-1">{children}</div>
       <Footer data={data.footer} />
     </div>

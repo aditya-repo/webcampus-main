@@ -37,12 +37,12 @@ function LinkIcon({ type }: { type: ImportantLinkV1["icon"] }) {
 export function ImportantLinksV1({ data }: ImportantLinksV1Props) {
   return (
     <section
-      className="flex h-full flex-col rounded-lg border border-slate-200 bg-white p-4 shadow-sm"
+      className="cw-card flex h-full flex-col rounded-lg border border-slate-200 bg-white p-4 shadow-sm"
       aria-labelledby="important-links-v1-title"
     >
       <h2
         id="important-links-v1-title"
-        className="mb-3 border-b border-slate-100 pb-2 text-base font-semibold text-[var(--college-primary)]"
+        className="cw-card-title mb-3 border-b border-slate-100 pb-2 text-base font-semibold text-[var(--college-primary)]"
       >
         {data.sectionTitle}
       </h2>

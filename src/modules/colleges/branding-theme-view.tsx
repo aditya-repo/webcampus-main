@@ -281,9 +281,9 @@ export function BrandingThemeView({ college, initial }: BrandingThemeViewProps) 
 
       <BrandingSection
         title="Choose a Template"
-        description="Institutional Classic is the layout the college website renders. The others stay muted until that UI is integrated."
+        description="The look and feel of the college website: title style, card corners and shadows, and button shape. Colours and fonts below apply to every template."
       >
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
           {LAYOUT_THEMES.map((template) => (
             <SelectionCard
               key={template.id}
@@ -300,7 +300,7 @@ export function BrandingThemeView({ college, initial }: BrandingThemeViewProps) 
 
       <BrandingSection
         title="Header Layout"
-        description="Standard is the header built into the college website. Other header layouts stay muted."
+        description="Desktops always show the menu across a bar. The mobile menu options make the menu slide in from the left or right on phones and tablets. Other header layouts stay muted."
       >
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {HEADER_LAYOUTS.map((layout) => (
@@ -505,29 +505,88 @@ function ColorField({
   );
 }
 
+/** A miniature of each look: section title, cards and a button. */
+const TEMPLATE_PREVIEW: Record<
+  string,
+  { title: string; mark: string; card: string; button: string; eyebrow: string }
+> = {
+  classic: {
+    title: "rounded-sm",
+    mark: "border-b-2 border-amber-400",
+    card: "rounded-md border border-slate-200 shadow-sm",
+    button: "rounded",
+    eyebrow: "bg-slate-300",
+  },
+  modern: {
+    title: "rounded-full",
+    mark: "after:mt-1 after:block after:h-1 after:w-5 after:rounded-full after:bg-gradient-to-r after:from-slate-600 after:to-amber-400",
+    card: "rounded-xl shadow-md",
+    button: "rounded-full",
+    eyebrow: "rounded-full bg-slate-200",
+  },
+  minimal: {
+    title: "rounded-none",
+    mark: "",
+    card: "rounded-none border border-slate-200",
+    button: "rounded-none",
+    eyebrow: "bg-slate-200",
+  },
+  research: {
+    title: "rounded-none",
+    mark: "border-b-[3px] border-double border-slate-400 pb-0.5",
+    card: "rounded-sm border-t-2 border-slate-600 shadow-sm",
+    button: "rounded-sm",
+    eyebrow: "bg-slate-300",
+  },
+  vibrant: {
+    title: "rounded-sm",
+    mark: "bg-[linear-gradient(transparent_55%,#fcd34d_55%)]",
+    card: "rounded-2xl border border-slate-200 shadow-[0_6px_14px_-8px_rgba(15,23,42,0.5)]",
+    button: "rounded-full bg-gradient-to-r from-slate-600 to-amber-500",
+    eyebrow: "rounded-full bg-slate-600",
+  },
+};
+
 function TemplatePreview({ variant }: { variant: string }) {
+  const look = TEMPLATE_PREVIEW[variant] ?? TEMPLATE_PREVIEW.classic;
   return (
-    <div className="h-28 p-2">
-      <div className="h-3 rounded-sm bg-slate-300/80" />
-      <div
-        className={cn(
-          "mt-2 h-14 rounded-md",
-          variant === "classic" && "bg-gradient-to-br from-slate-400 to-slate-600",
-          variant === "modern" && "bg-gradient-to-br from-blue-400 to-indigo-600",
-          variant === "research" && "bg-gradient-to-br from-emerald-400 to-teal-700",
-          variant === "minimal" && "bg-gradient-to-br from-slate-200 to-slate-400",
-        )}
-      />
-      <div className="mt-2 grid grid-cols-3 gap-1">
-        <div className="h-2 rounded bg-slate-200" />
-        <div className="h-2 rounded bg-slate-200" />
-        <div className="h-2 rounded bg-slate-200" />
+    <div className="flex h-28 flex-col items-center gap-1.5 p-2">
+      <div className={cn("h-1.5 w-8", look.eyebrow)} />
+      <div className={cn("w-fit px-0.5", look.mark)}>
+        <div className={cn("h-2 w-16 bg-slate-500", look.title)} />
       </div>
+      <div className="mt-0.5 grid w-full flex-1 grid-cols-3 gap-1.5">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className={cn("flex flex-col overflow-hidden bg-white", look.card)}>
+            <div className="h-1/2 bg-slate-200" />
+          </div>
+        ))}
+      </div>
+      <div className={cn("h-2.5 w-12 bg-slate-600", look.button)} />
     </div>
   );
 }
 
 function HeaderPreview({ variant }: { variant: string }) {
+  if (variant === "sidebar-left" || variant === "sidebar-right") {
+    // A phone with its menu drawer open on that side.
+    const drawer = (
+      <div className="flex w-6 flex-col gap-1 bg-slate-500 p-1">
+        <div className="h-1 rounded-sm bg-white/80" />
+        <div className="h-1 rounded-sm bg-white/80" />
+        <div className="h-1 rounded-sm bg-white/80" />
+      </div>
+    );
+    return (
+      <div className="flex h-20 items-center justify-center p-2">
+        <div className="flex h-full w-14 overflow-hidden rounded-md border-2 border-slate-300 bg-slate-100">
+          {variant === "sidebar-left" ? drawer : null}
+          <div className="flex-1 bg-slate-300/60" />
+          {variant === "sidebar-right" ? drawer : null}
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="flex h-20 flex-col justify-center gap-2 p-3">
       <div

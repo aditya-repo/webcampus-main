@@ -97,25 +97,16 @@ export function CoursesV1({ data }: CoursesV1Props) {
   if (data.items.length === 0) return null;
 
   return (
-    <section className="bg-white py-12 sm:py-14" aria-labelledby="courses-v1-title">
+    <section className="bg-white py-10" aria-labelledby="courses-v1-title">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-2xl text-center">
-          {data.eyebrow ? (
-            <p className="flex items-center justify-center gap-2 text-xs font-semibold tracking-[0.16em] text-[var(--college-primary)] uppercase">
-              <GraduationCap className="h-4 w-4" strokeWidth={2} aria-hidden />
-              {data.eyebrow}
-            </p>
-          ) : null}
-          <h2
-            id="courses-v1-title"
-            className="mt-2 text-3xl font-semibold text-slate-900 sm:text-4xl"
-          >
-            {data.sectionTitle}
-          </h2>
-          {data.subtitle ? <p className="mt-3 text-base text-slate-500">{data.subtitle}</p> : null}
-        </div>
+        <h2
+          id="courses-v1-title"
+          className="cw-title font-serif text-2xl font-semibold text-[var(--college-primary)] sm:text-3xl"
+        >
+          {data.sectionTitle}
+        </h2>
 
-        <div className="relative mt-8 sm:mt-10">
+        <div className="relative mt-6">
           <ul
             ref={track}
             onScroll={updateEdges}
@@ -197,7 +188,7 @@ function CourseCard({ course, priority }: { course: CourseV1; priority: boolean 
   );
 
   const cardClass =
-    "group flex h-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-[box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none";
+    "cw-card group flex h-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-[box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none";
 
   if (!course.href) return <article className={cardClass}>{body}</article>;
 

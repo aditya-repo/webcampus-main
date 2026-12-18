@@ -36,7 +36,7 @@ const fieldInputClassName =
 export function LoginFormV1({ data }: LoginFormV1Props) {
   return (
     <section
-      className="flex h-full flex-col rounded-lg border border-slate-200 bg-white p-5 text-slate-900 shadow-sm"
+      className="cw-card flex h-full flex-col rounded-lg border border-slate-200 bg-white p-5 text-slate-900 shadow-sm"
       aria-labelledby="login-form-v1-title"
       data-theme="light"
     >
@@ -109,7 +109,7 @@ export function LoginFormV1({ data }: LoginFormV1Props) {
         </div>
         <button
           type="submit"
-          className="mt-1 flex w-full items-center justify-center gap-2 rounded-md bg-[var(--college-primary)] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--college-primary-hover)]"
+          className="cw-btn mt-1 flex w-full items-center justify-center gap-2 rounded-md bg-[var(--college-primary)] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--college-primary-hover)]"
         >
           {data.submitLabel}
         </button>

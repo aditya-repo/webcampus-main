@@ -1,4 +1,4 @@
-import { UserRound, UsersRound } from "lucide-react";
+import { UserRound } from "lucide-react";
 
 import { SkeletonImage } from "@/components/ui/skeleton-image";
 import type { LeaderV1, LeadershipV1Data } from "@/data/v1/types";
@@ -16,22 +16,16 @@ export function LeadershipV1({ data }: LeadershipV1Props) {
   if (data.items.length === 0) return null;
 
   return (
-    <section className="bg-slate-50/70 py-12 sm:py-14" aria-labelledby="leadership-v1-title">
+    <section className="bg-slate-50/70 py-10" aria-labelledby="leadership-v1-title">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-2xl text-center">
-          {data.eyebrow ? (
-            <p className="flex items-center justify-center gap-2 text-xs font-semibold tracking-[0.16em] text-[var(--college-primary)] uppercase">
-              <UsersRound className="h-4 w-4" strokeWidth={2} aria-hidden />
-              {data.eyebrow}
-            </p>
-          ) : null}
-          <h2 id="leadership-v1-title" className="mt-2 text-3xl font-semibold text-slate-900 sm:text-4xl">
-            {data.sectionTitle}
-          </h2>
-          {data.subtitle ? <p className="mt-3 text-base text-slate-500">{data.subtitle}</p> : null}
-        </div>
+        <h2
+          id="leadership-v1-title"
+          className="cw-title font-serif text-2xl font-semibold text-[var(--college-primary)] sm:text-3xl"
+        >
+          {data.sectionTitle}
+        </h2>
 
-        <ul className="mt-8 flex flex-wrap justify-center gap-4 sm:mt-10 sm:gap-5">
+        <ul className="mt-6 flex flex-wrap justify-center gap-4 sm:gap-5">
           {data.items.map((leader, index) => (
             <li
               key={leader.id}
@@ -48,8 +42,8 @@ export function LeadershipV1({ data }: LeadershipV1Props) {
 
 function LeaderCard({ leader, priority }: { leader: LeaderV1; priority: boolean }) {
   return (
-    <article className="flex h-full flex-col items-center rounded-xl border border-slate-200 bg-white p-2.5 text-center shadow-sm transition-[box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none sm:p-3">
-      <div className="relative aspect-[4/5] w-full overflow-hidden rounded-lg border border-slate-200 bg-gradient-to-br from-slate-100 to-slate-200">
+    <article className="cw-card flex h-full flex-col items-center rounded-xl border border-slate-200 bg-white p-2.5 text-center shadow-sm transition-[box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none sm:p-3">
+      <div className="cw-media relative aspect-[4/5] w-full overflow-hidden rounded-lg border border-slate-200 bg-gradient-to-br from-slate-100 to-slate-200">
         {leader.photoUrl ? (
           <SkeletonImage
             src={leader.photoUrl}

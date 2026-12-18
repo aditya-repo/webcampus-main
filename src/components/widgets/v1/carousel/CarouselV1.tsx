@@ -95,7 +95,7 @@ export function CarouselV1({ data, variant = "full-width" }: CarouselV1Props) {
     <section
       className={
         framed
-          ? "relative h-full min-h-[240px] overflow-hidden rounded-xl bg-slate-900 text-white shadow-sm sm:min-h-[380px] lg:min-h-[460px]"
+          ? "cw-card cw-media relative h-full min-h-[240px] overflow-hidden rounded-xl bg-slate-900 text-white shadow-sm sm:min-h-[380px] lg:min-h-[460px]"
           : "relative min-h-[250px] overflow-hidden bg-slate-900 text-white sm:min-h-[420px] lg:min-h-[500px]"
       }
       aria-roledescription="carousel"

@@ -131,6 +131,15 @@ export const leadershipSchema = z.object({
   items: z.array(leaderItemSchema).max(24),
 });
 
+/** The principal's message card on the homepage (photo comes from Media Uploads). */
+export const principalMessageSchema = z.object({
+  sectionTitle: z.string().trim().min(1, "Title is required").max(80).default("Principal's Message"),
+  name: z.string().trim().max(120).default(""),
+  designation: z.string().trim().max(120).default("Principal"),
+  message: z.string().trim().max(4000).default(""),
+  readMoreHref: z.string().trim().max(500).default(""),
+});
+
 export const homepageSectionsSchema = z
   .object({
     noticeUpdates: noticeUpdatesSchema.optional(),
@@ -138,6 +147,7 @@ export const homepageSectionsSchema = z
     footerLinks: footerLinksSchema.optional(),
     courses: coursesSchema.optional(),
     leadership: leadershipSchema.optional(),
+    principalMessage: principalMessageSchema.optional(),
   })
   .refine(
     (value) => Object.values(value).some((section) => section !== undefined),
@@ -151,4 +161,5 @@ export type CourseItemInput = z.infer<typeof courseItemSchema>;
 export type CoursesInput = z.infer<typeof coursesSchema>;
 export type LeaderItemInput = z.infer<typeof leaderItemSchema>;
 export type LeadershipInput = z.infer<typeof leadershipSchema>;
+export type PrincipalMessageInput = z.infer<typeof principalMessageSchema>;
 export type HomepageSectionsInput = z.infer<typeof homepageSectionsSchema>;

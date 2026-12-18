@@ -120,6 +120,16 @@ export type CoursesV1Data = {
   items: CourseV1[];
 };
 
+export type PrincipalMessageV1Data = {
+  sectionTitle: string;
+  name: string;
+  designation: string;
+  message: string;
+  readMoreHref: string;
+  /** From the Principal photo slot in Media Uploads. */
+  photoUrl: string | null;
+};
+
 export type LeaderV1 = {
   id: string;
   name: string;
@@ -276,4 +286,6 @@ export type CollegeSiteV1Data = {
   courses?: CoursesV1Data | null;
   /** Optional "Our College Leadership" section; absent when the college has it off. */
   leadership?: LeadershipV1Data | null;
+  /** Principal's photo and message; used by the "Carousel + notices" homepage layout. */
+  principalMessage?: PrincipalMessageV1Data | null;
 };

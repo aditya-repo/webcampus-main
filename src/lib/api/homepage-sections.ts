@@ -4,6 +4,7 @@ import type {
   CoursesInput,
   LeaderItemInput,
   LeadershipInput,
+  PrincipalMessageInput,
   FooterLinksInput,
   ImportantLinksInput,
   NoticeUpdatesInput,
@@ -23,6 +24,7 @@ export type HomepageSectionsRecord = {
   footerLinks: FooterLinksInput | null;
   courses?: CoursesRecord | null;
   leadership?: LeadershipRecord | null;
+  principalMessage?: PrincipalMessageInput | null;
 };
 
 export function getHomepageSections() {
@@ -35,6 +37,7 @@ export function patchHomepageSections(payload: {
   footerLinks?: FooterLinksInput;
   courses?: CoursesInput;
   leadership?: LeadershipInput;
+  principalMessage?: PrincipalMessageInput;
 }) {
   return apiPatch<HomepageSectionsRecord>("/api/college/homepage-sections", payload);
 }

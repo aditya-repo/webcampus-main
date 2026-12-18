@@ -362,3 +362,202 @@ body {
   content: attr(data-placeholder);
   pointer-events: none;
 }
+
+/* —— Appearance templates ——
+ * Branding → Layout Theme picks one; CollegeChrome sets it as
+ * data-appearance on .college-site. Widgets tag their parts with:
+ *   cw-card        card surfaces          cw-btn / cw-btn-outline  buttons
+ *   cw-media       image frames           cw-title (+ cw-title-center, cw-title-mark)
+ *   cw-card-title  card headings          cw-eyebrow  the small line above a title
+ * "classic" has no rules here: it is the look the widgets are written in.
+ * Unlayered rules, so they win over Tailwind's utility classes.
+ */
+
+/* Academic Modern: soft rounded cards, pill buttons, accent bars. */
+.college-site[data-appearance="modern"] .cw-card {
+  border-radius: 1rem;
+  border-color: transparent;
+  box-shadow:
+    0 1px 2px rgb(15 23 42 / 0.04),
+    0 10px 28px -12px rgb(15 23 42 / 0.18);
+}
+.college-site[data-appearance="modern"] .cw-media {
+  border-radius: 1rem;
+}
+.college-site[data-appearance="modern"] .cw-btn {
+  border-radius: 9999px;
+  padding-inline: 1.25rem;
+}
+.college-site[data-appearance="modern"] .cw-card-title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  border-bottom-color: transparent;
+}
+.college-site[data-appearance="modern"] .cw-card-title::before {
+  content: "";
+  width: 0.3rem;
+  height: 1.1em;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  background: var(--college-accent);
+}
+.college-site[data-appearance="modern"] .cw-title::after {
+  content: "";
+  display: block;
+  width: 3.5rem;
+  height: 0.3rem;
+  margin-top: 0.75rem;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, var(--college-primary), var(--college-accent));
+}
+.college-site[data-appearance="modern"] .cw-title-center::after {
+  margin-inline: auto;
+}
+.college-site[data-appearance="modern"] .cw-title-mark {
+  border-bottom-color: transparent;
+}
+.college-site[data-appearance="modern"] .cw-eyebrow {
+  width: fit-content;
+  margin-inline: auto;
+  padding: 0.3rem 0.85rem;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--college-primary) 9%, transparent);
+}
+
+/* Minimal Academic: square corners, hairline borders, no shadows, quiet titles. */
+.college-site[data-appearance="minimal"] .cw-card {
+  border-radius: 0.125rem;
+  border-color: rgb(226 232 240);
+  box-shadow: none;
+}
+.college-site[data-appearance="minimal"] .cw-card:hover {
+  transform: none;
+  box-shadow: none;
+}
+.college-site[data-appearance="minimal"] .cw-media {
+  border-radius: 0.125rem;
+}
+.college-site[data-appearance="minimal"] .cw-btn {
+  border-radius: 0.125rem;
+  letter-spacing: 0.02em;
+}
+.college-site[data-appearance="minimal"] .cw-card-title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(71 85 105);
+}
+.college-site[data-appearance="minimal"] .cw-title {
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.college-site[data-appearance="minimal"] .cw-title-mark {
+  border-bottom-color: transparent;
+  padding-bottom: 0;
+}
+.college-site[data-appearance="minimal"] .cw-eyebrow {
+  color: rgb(100 116 139);
+}
+.college-site[data-appearance="minimal"] .cw-eyebrow svg {
+  display: none;
+}
+
+/* Research Focused: crisp scholarly look, ruled titles and a coloured top edge on cards. */
+.college-site[data-appearance="research"] .cw-card {
+  border-radius: 0.25rem;
+  border-top: 3px solid var(--college-primary);
+  box-shadow: 0 1px 3px rgb(15 23 42 / 0.08);
+}
+.college-site[data-appearance="research"] .cw-media {
+  border-radius: 0.25rem;
+}
+.college-site[data-appearance="research"] .cw-btn {
+  border-radius: 0.25rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.college-site[data-appearance="research"] .cw-card-title {
+  border-bottom: 3px double color-mix(in srgb, var(--college-primary) 30%, transparent);
+  padding-bottom: 0.45rem;
+}
+.college-site[data-appearance="research"] .cw-title {
+  padding-bottom: 0.6rem;
+  border-bottom: 3px double color-mix(in srgb, var(--college-primary) 35%, transparent);
+}
+.college-site[data-appearance="research"] .cw-title-center {
+  width: fit-content;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+.college-site[data-appearance="research"] .cw-title-mark {
+  border-bottom-color: transparent;
+  padding-bottom: 0;
+}
+.college-site[data-appearance="research"] .cw-eyebrow {
+  font-family: var(--college-heading-font), Georgia, serif;
+  font-style: italic;
+  text-transform: none;
+  letter-spacing: 0.02em;
+  font-size: 0.95rem;
+}
+.college-site[data-appearance="research"] .cw-eyebrow svg {
+  display: none;
+}
+
+/* Campus Vibrant: big rounded corners, tinted shadows, highlighted titles, gradient buttons. */
+.college-site[data-appearance="vibrant"] .cw-card {
+  border-radius: 1.25rem;
+  border-color: color-mix(in srgb, var(--college-primary) 12%, transparent);
+  box-shadow: 0 14px 32px -18px color-mix(in srgb, var(--college-primary) 55%, transparent);
+}
+.college-site[data-appearance="vibrant"] .cw-media {
+  border-radius: 1.25rem;
+}
+.college-site[data-appearance="vibrant"] .cw-btn {
+  border-radius: 9999px;
+  padding-inline: 1.35rem;
+  background-image: linear-gradient(
+    120deg,
+    var(--college-primary),
+    color-mix(in srgb, var(--college-primary) 65%, var(--college-accent))
+  );
+  box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--college-primary) 80%, transparent);
+}
+.college-site[data-appearance="vibrant"] .cw-btn-outline {
+  background-image: none;
+  box-shadow: none;
+}
+.college-site[data-appearance="vibrant"] .cw-card-title {
+  width: fit-content;
+  padding: 0.3rem 0.8rem;
+  border: 0;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--college-primary) 9%, transparent);
+}
+.college-site[data-appearance="vibrant"] .cw-title,
+.college-site[data-appearance="vibrant"] .cw-title-mark {
+  border-bottom-color: transparent;
+}
+.college-site[data-appearance="vibrant"] .cw-title-mark,
+.college-site[data-appearance="vibrant"] .cw-title-center {
+  background: linear-gradient(
+    transparent 62%,
+    color-mix(in srgb, var(--college-accent) 45%, transparent) 62%
+  );
+}
+.college-site[data-appearance="vibrant"] .cw-title-center {
+  width: fit-content;
+  margin-inline: auto;
+  padding-inline: 0.25rem;
+}
+.college-site[data-appearance="vibrant"] .cw-eyebrow {
+  width: fit-content;
+  margin-inline: auto;
+  padding: 0.3rem 0.85rem;
+  border-radius: 9999px;
+  color: #fff;
+  background: var(--college-primary);
+}

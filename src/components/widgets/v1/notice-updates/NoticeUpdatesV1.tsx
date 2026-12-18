@@ -29,13 +29,13 @@ export function NoticeUpdatesV1({ data }: NoticeUpdatesV1Props) {
 
   return (
     <section
-      className="flex h-full flex-col rounded-lg border border-slate-200 bg-white p-5 shadow-sm"
+      className="cw-card flex h-full flex-col rounded-lg border border-slate-200 bg-white p-5 shadow-sm"
       aria-labelledby="notice-updates-v1-title"
     >
       <div className="mb-4 flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <h2
           id="notice-updates-v1-title"
-          className="text-base font-semibold text-[var(--college-primary)]"
+          className="cw-card-title text-base font-semibold text-[var(--college-primary)]"
         >
           {data.sectionTitle}
         </h2>

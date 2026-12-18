@@ -16,26 +16,32 @@ export const LAYOUT_THEMES: LayoutOption[] = [
   {
     id: "classic",
     title: "Institutional Classic",
-    description: "The college website layout that is built today.",
+    description: "Serif titles with an accent underline, gently rounded cards.",
     available: true,
   },
   {
     id: "modern",
     title: "Academic Modern",
-    description: "Contemporary design with rich visuals.",
-    available: false,
-  },
-  {
-    id: "research",
-    title: "Research Focused",
-    description: "Ideal for research institutions.",
-    available: false,
+    description: "Soft rounded cards, pill buttons and accent bars.",
+    available: true,
   },
   {
     id: "minimal",
     title: "Minimal Academic",
-    description: "Clean and minimal design.",
-    available: false,
+    description: "Square corners, hairline borders and quiet titles.",
+    available: true,
+  },
+  {
+    id: "research",
+    title: "Research Focused",
+    description: "Scholarly ruled titles and cards with a coloured top edge.",
+    available: true,
+  },
+  {
+    id: "vibrant",
+    title: "Campus Vibrant",
+    description: "Big rounded corners, highlighted titles and gradient buttons.",
+    available: true,
   },
 ];
 
@@ -47,21 +53,21 @@ export const HEADER_LAYOUTS: LayoutOption[] = [
     available: true,
   },
   {
+    id: "sidebar-left",
+    title: "Left mobile menu",
+    description: "Standard bar; on phones the menu slides in from the left",
+    available: true,
+  },
+  {
+    id: "sidebar-right",
+    title: "Right mobile menu",
+    description: "Standard bar; on phones the menu slides in from the right",
+    available: true,
+  },
+  {
     id: "centered",
     title: "Centered",
     description: "Logo and menu centered",
-    available: false,
-  },
-  {
-    id: "split",
-    title: "Split",
-    description: "Logo left, actions right",
-    available: false,
-  },
-  {
-    id: "minimal",
-    title: "Minimal",
-    description: "Clean and compact",
     available: false,
   },
 ];

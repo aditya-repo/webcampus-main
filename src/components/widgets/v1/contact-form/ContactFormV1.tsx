@@ -218,7 +218,7 @@ export function ContactFormV1({ formType = "contact" }: { formType?: ContactForm
       <button
         type="submit"
         disabled={sending}
-        className="mt-6 inline-flex h-11 items-center gap-2 rounded-lg bg-[var(--college-primary)] px-6 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60"
+        className="cw-btn mt-6 inline-flex h-11 items-center gap-2 rounded-lg bg-[var(--college-primary)] px-6 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60"
       >
         <Send className="h-4 w-4" strokeWidth={2} />
         {sending ? "Sending…" : "Send message"}

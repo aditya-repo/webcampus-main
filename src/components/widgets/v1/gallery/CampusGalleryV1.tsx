@@ -49,7 +49,7 @@ function GalleryCard({ image }: { image: GalleryImageV1 }) {
   const caption = image.caption?.trim();
 
   return (
-    <article className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-md transition-shadow hover:shadow-lg">
+    <article className="cw-card min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-md transition-shadow hover:shadow-lg">
       <div className="relative aspect-[4/3] bg-slate-100">
         <SkeletonImage
           src={image.imageSrc}
@@ -107,7 +107,7 @@ function CampusGalleryV1Inner({ data }: CampusGalleryV1Props) {
         <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <h2
             id="campus-gallery-v1-title"
-            className="font-serif text-2xl font-semibold text-[var(--college-primary)] sm:text-3xl"
+            className="cw-title font-serif text-2xl font-semibold text-[var(--college-primary)] sm:text-3xl"
           >
             {data.sectionTitle}
           </h2>
